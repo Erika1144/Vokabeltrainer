@@ -999,7 +999,7 @@
 
                     <!-- Eingabefeld: Bündig mit den Wörtern links platziert -->
                     <div style="max-width:440px;margin:1.2rem 0 0 0;text-align:left;">
-                        <input type="text" id="ans-input" placeholder="Wort eingeben..." autocomplete="off"
+                        <input type="text" id="ans-input" placeholder="Tippe das Wort..." autocomplete="off"
                             autocorrect="off" autocapitalize="none" spellcheck="false" style="width:100%;">
                         <div id="feedback" style="text-align:left;"></div>
                         <div class="dots" id="dots" style="justify-content:flex-start;margin-top:0.7rem;">
@@ -1043,7 +1043,7 @@
                     </div>
                     <div class="ft-count" id="ft-count" style="font-size:0.8rem;color:var(--muted);">Frage 1 / 30</div>
                     <div style="max-width:380px;margin:0.8rem auto 0;">
-                        <input type="text" id="ft-input" placeholder="Englische Übersetzung..." autocomplete="off"
+                        <input type="text" id="ft-input" placeholder="Tippe das Wort..." autocomplete="off"
                             autocorrect="off" autocapitalize="none" spellcheck="false">
                         <div id="ft-feedback" style="height:1.4rem;margin-top:0.5rem;font-size:0.9rem;"></div>
                     </div>
@@ -1642,7 +1642,7 @@
             const inp = document.getElementById('ans-input');
             inp.disabled = false;
             inp.value = '';
-            inp.placeholder = 'Übersetze das Wort…';
+            inp.placeholder = 'Tippe das Wort…';
             document.getElementById('feedback').textContent = '';
             S.wordStartTime = null;
 
@@ -1688,7 +1688,7 @@
 
                 // Eingabefeld öffnen: Unbegrenzt Zeit zum Schreiben
                 inp.disabled = false;
-                inp.placeholder = 'Übersetze…';
+                inp.placeholder = 'Tippe das Wort…';
                 inp.focus();
                 avi('Jetzt übersetzen! → Enter zum Bestätigen');
 
