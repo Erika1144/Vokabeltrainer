@@ -1,2 +1,2 @@
-# Vokabeltrainer
+# vokabeltrainer
 Bachelorarbeit
