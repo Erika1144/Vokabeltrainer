@@ -1,0 +1,2570 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CIE Vokabeltrainer – Bachelorarbeit</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --success: #10b981;
+            --error: #ef4444;
+            --warning: #f59e0b;
+            --border: rgba(255, 255, 255, 0.09);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        #app {
+            width: 95%;
+            max-width: 760px;
+            height: 92vh;
+            background: var(--card);
+            border-radius: 28px;
+            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.85);
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        /* Header */
+        header {
+            padding: 0.85rem 1.8rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(15, 23, 42, 0.45);
+            flex-shrink: 0;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.25rem;
+        }
+
+        .logo span {
+            background: linear-gradient(90deg, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        #hdr-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+        }
+
+        #hdr-info {
+            font-size: 0.75rem;
+            color: var(--muted);
+            text-align: right;
+            line-height: 1.5;
+        }
+
+        .btn-skip {
+            background: rgba(245, 158, 11, 0.15);
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            color: #fbbf24;
+            padding: 0.45rem 0.85rem;
+            border-radius: 10px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            transition: all 0.2s ease;
+            font-family: 'Outfit', sans-serif;
+            user-select: none;
+        }
+
+        .btn-skip:hover {
+            background: rgba(245, 158, 11, 0.28);
+            border-color: #fbbf24;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+        }
+
+        #prog-wrap {
+            height: 3px;
+            background: rgba(255, 255, 255, 0.05);
+            flex-shrink: 0;
+        }
+
+        #prog-bar {
+            height: 3px;
+            background: linear-gradient(90deg, #6366f1, #c084fc);
+            width: 0%;
+            transition: width 0.5s;
+        }
+
+        /* Main Screens */
+        main {
+            flex: 1;
+            padding: 1.5rem 2rem;
+            overflow-y: auto;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            scroll-behavior: smooth;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            width: 100%;
+            max-width: 620px;
+            gap: 1rem;
+            margin: 0 auto;
+            padding-bottom: 2.5rem;
+        }
+
+        .screen.active {
+            display: flex;
+            animation: slideUp 0.3s ease;
+        }
+
+        /* Screens that should be vertically centered when fitting within viewport */
+        #s-welcome.active,
+        #s-consent.active,
+        #s-calib-intro.active,
+        #s-instr.active,
+        #s-block-intro.active,
+        #s-training.active {
+            margin-top: auto;
+            margin-bottom: auto;
+            padding-bottom: 0;
+        }
+
+        /* Datenschutz-Screen */
+        .consent-box {
+            background: rgba(99, 102, 241, 0.07);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 14px;
+            padding: 1.2rem 1.4rem;
+            font-size: 0.88rem;
+            color: var(--muted);
+            line-height: 1.75;
+            text-align: left;
+            max-width: 540px;
+            margin: 0 auto 1.4rem;
+        }
+
+        .consent-box strong {
+            color: var(--text);
+        }
+
+        .consent-check-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            max-width: 540px;
+            margin: 0 auto 1.4rem;
+            font-size: 0.93rem;
+            line-height: 1.6;
+            cursor: pointer;
+        }
+
+        .consent-check-row input[type="checkbox"] {
+            margin-top: 0.2rem;
+            width: 1.1rem;
+            height: 1.1rem;
+            accent-color: var(--primary);
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+        }
+
+        h2 {
+            font-size: 1.45rem;
+            font-weight: 600;
+        }
+
+        .sub {
+            color: var(--primary);
+            font-size: 1.05rem;
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        /* Form Controls */
+        input[type=text] {
+            width: 100%;
+            padding: 0.95rem 1.2rem;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 1.1rem;
+            outline: none;
+            transition: 0.25s;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        input[type=text]:focus {
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.09);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.9rem 1.8rem;
+            border-radius: 13px;
+            border: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            font-family: 'Outfit', sans-serif;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.2s, background 0.2s;
+        }
+
+        .btn-p {
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            color: #fff;
+        }
+
+        .btn-p:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-o {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: #a5b4fc;
+        }
+
+        .btn-o:hover {
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .btn-sm {
+            padding: 0.6rem 1.6rem;
+        }
+
+        .btn-full {
+            width: 100%;
+        }
+
+        .btn-row {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.6rem;
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        /* Cards */
+        .card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            padding: 1.8rem 1.6rem;
+            border-radius: 20px;
+            width: 100%;
+        }
+
+        .info-card {
+            background: var(--card);
+            border-radius: 22px;
+            padding: 2.2rem;
+            max-width: 620px;
+            width: 95%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            text-align: left;
+        }
+
+        .avi {
+            font-size: 2.5rem;
+            background: #0f172a;
+            width: 62px;
+            height: 62px;
+            border-radius: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.8rem;
+        }
+
+        /* Order Selection */
+        .order-setup-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.1rem;
+            text-align: left;
+        }
+
+        .order-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.6rem;
+            margin: 0.6rem 0;
+        }
+
+        .order-item {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 0.6rem 0.5rem;
+            text-align: center;
+        }
+
+        .order-item label {
+            display: block;
+            font-size: 0.68rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            margin-bottom: 0.35rem;
+            font-weight: 600;
+        }
+
+        .order-select {
+            width: 100%;
+            padding: 0.5rem 0.3rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #1e293b;
+            color: white;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-align: center;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .order-select:focus {
+            border-color: var(--primary);
+        }
+
+        .order-fixed-d {
+            background: rgba(248, 113, 113, 0.08);
+            border: 1px dashed rgba(248, 113, 113, 0.35);
+            border-radius: 11px;
+            padding: 0.65rem 0.8rem;
+            margin-top: 0.5rem;
+            font-size: 0.8rem;
+            color: #fca5a5;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Training Area */
+        .train-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        #word-de {
+            font-size: 2.4rem;
+            font-weight: 300;
+            min-height: 3rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        #word-tgt-reveal {
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--success);
+            margin-top: 0.3rem;
+            min-height: 2.5rem;
+            letter-spacing: 0.03em;
+            transition: opacity 0.4s ease;
+            text-align: left;
+        }
+
+        /* 10s Einpräge-Uhr (Runde ablaufende Uhr) */
+        .circular-clock {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            margin-left: 0.85rem;
+            vertical-align: middle;
+            transition: opacity 0.25s ease;
+            filter: drop-shadow(0 2px 10px rgba(16, 185, 129, 0.25));
+        }
+
+        .circular-clock svg {
+            display: block;
+        }
+
+        #media-area {
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 0.8rem;
+            margin: 0.4rem 0;
+        }
+
+        .media-emoji {
+            font-size: 4rem;
+            line-height: 1;
+        }
+
+        .audio-btn {
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            color: #a5b4fc;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .audio-btn:hover {
+            background: rgba(99, 102, 241, 0.3);
+        }
+
+        #feedback {
+            height: 1.6rem;
+            margin-top: 0.6rem;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .dots {
+            display: flex;
+            gap: 0.4rem;
+            justify-content: center;
+            margin-top: 0.8rem;
+        }
+
+        .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            transition: 0.25s;
+        }
+
+        .dot.act {
+            background: var(--primary);
+            transform: scale(1.3);
+        }
+
+        .dot.done {
+            background: var(--success);
+        }
+
+        #phase-info {
+            display: none;
+        }
+
+        /* Questionnaire (NASA-TLX & SMZF) */
+        .q-wrap {
+            width: 100%;
+            max-width: 560px;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .q-item {
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 0.85rem 1.15rem;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .q-item:hover {
+            border-color: rgba(99, 102, 241, 0.35);
+            background: rgba(255, 255, 255, 0.045);
+        }
+
+        .q-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .q-header label,
+        .q-item>label {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #f8fafc;
+            margin-bottom: 0;
+            display: block;
+        }
+
+        .range-badge {
+            background: rgba(99, 102, 241, 0.2);
+            border: 1px solid rgba(99, 102, 241, 0.45);
+            color: #c7d2fe;
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 0.15rem 0.6rem;
+            border-radius: 7px;
+            font-variant-numeric: tabular-nums;
+            min-width: 42px;
+            text-align: center;
+        }
+
+        .q-desc {
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-bottom: 0.5rem;
+            line-height: 1.4;
+        }
+
+        input[type=range] {
+            width: 100%;
+            height: 6px;
+            accent-color: var(--primary);
+            cursor: pointer;
+            margin: 0.25rem 0 0.2rem 0;
+        }
+
+        .range-ends {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.68rem;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        /* Likert Scales */
+        .likert-row {
+            display: flex;
+            gap: 0.35rem;
+        }
+
+        .lk-btn {
+            flex: 1;
+            padding: 0.45rem 0.1rem;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 0.8rem;
+            text-align: center;
+            transition: 0.15s;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .lk-btn.sel {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.22);
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .lk-ends {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.65rem;
+            color: var(--muted);
+            margin-top: 0.2rem;
+        }
+
+        /* Preference Selection (Hypothesis 3) */
+        .pref-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .pref-btn {
+            padding: 0.8rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--muted);
+            cursor: pointer;
+            text-align: left;
+            transition: 0.2s;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .pref-btn:hover {
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .pref-btn.sel {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.18);
+            color: #fff;
+        }
+
+        .pref-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .pref-desc {
+            font-size: 0.72rem;
+            color: var(--muted);
+            margin-top: 0.15rem;
+        }
+
+        /* Block intro pill */
+        .cond-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.45rem 1.1rem;
+            border-radius: 100px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            border: 1px solid;
+        }
+
+        .pill-A {
+            color: #10b981;
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .pill-B {
+            color: #818cf8;
+            border-color: #818cf8;
+            background: rgba(129, 140, 248, 0.1);
+        }
+
+        .pill-C {
+            color: #f59e0b;
+            border-color: #f59e0b;
+            background: rgba(245, 158, 11, 0.1);
+        }
+
+        .pill-D {
+            color: #f87171;
+            border-color: #f87171;
+            background: rgba(248, 113, 113, 0.1);
+        }
+
+        /* Footer */
+        footer {
+            padding: 0.85rem 2rem;
+            border-top: 1px solid var(--border);
+            background: rgba(15, 23, 42, 0.2);
+            flex-shrink: 0;
+        }
+
+        #avi-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+        }
+
+        .avi-sm {
+            font-size: 1.3rem;
+            background: #0f172a;
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        #avi-msg {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        @media(max-width:520px) {
+            main {
+                padding: 1rem;
+            }
+
+            h1 {
+                font-size: 1.55rem;
+            }
+
+            .pref-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app">
+        <header>
+            <div class="logo">CIE <span>Vokabeltrainer</span> <span
+                    style="font-size:0.75rem;color:var(--muted);font-weight:400;">BA Edition</span></div>
+            <div id="hdr-controls">
+                <button id="btn-demo-skip" class="btn-skip" onclick="demoSkipStep()"
+                    title="Für die Übung & Präsentation: Aktuellen Schritt sofort überspringen">
+                    ⏭️ Schritt überspringen
+                </button>
+                <div id="hdr-info"></div>
+            </div>
+        </header>
+        <div id="prog-wrap">
+            <div id="prog-bar"></div>
+        </div>
+
+        <main>
+
+            <!-- ════ SCREEN: WILLKOMMEN ════ -->
+            <section id="s-welcome" class="screen active">
+                <div class="info-card" style="max-width:620px;">
+                    <div class="avi">🎓</div>
+                    <h1 style="margin-bottom:0.2rem;">Vokabel-Lernstudie</h1>
+                    <div class="sub" style="margin-bottom:1.4rem;color:#a5b4fc;font-weight:500;">
+                        Bachelorarbeit: Multimodales Vokabellernen &amp; Lernmotivation
+                    </div>
+
+                    <div style="font-size:0.98rem;line-height:1.75;margin-bottom:1.6rem;text-align:left;">
+                        <p style="margin-bottom:1rem;">
+                            Herzlich willkommen! In dieser Untersuchung erforschen wir, wie verschiedene
+                            Darstellungsformen (Bilder und Töne) das Behalten von Vokabeln und Deine Lernmotivation
+                            unterstützen.
+                        </p>
+
+                        <!-- Ablauf-Box: 2 Teile -->
+                        <div
+                            style="background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:16px;padding:1.2rem 1.4rem;margin-bottom:1.2rem;">
+                            <div
+                                style="font-weight:700;color:#c7d2fe;margin-bottom:0.8rem;font-size:1.02rem;display:flex;align-items:center;gap:0.5rem;">
+                                <span>📋</span> Ablauf der Untersuchung in zwei Teilen:
+                            </div>
+
+                            <div style="display:flex;gap:0.9rem;margin-bottom:1rem;align-items:flex-start;">
+                                <div
+                                    style="background:var(--primary);color:#fff;font-weight:700;border-radius:8px;padding:0.25rem 0.65rem;font-size:0.8rem;white-space:nowrap;margin-top:0.2rem;">
+                                    Teil 1: Heute
+                                </div>
+                                <div style="font-size:0.92rem;color:var(--text);line-height:1.6;">
+                                    <strong>Die Lernsitzung (ca. 30–35 Minuten):</strong><br>
+                                    Du lernst englische Vokabeln in 3 kurzen Durchgängen (jeweils mit Bild, Ton oder
+                                    Bild+Ton) und gibst kurzes Feedback zu Deinem Erleben.
+                                </div>
+                            </div>
+
+                            <div style="display:flex;gap:0.9rem;align-items:flex-start;">
+                                <div
+                                    style="background:#10b981;color:#fff;font-weight:700;border-radius:8px;padding:0.25rem 0.65rem;font-size:0.8rem;white-space:nowrap;margin-top:0.2rem;">
+                                    Teil 2: In 48 Std.
+                                </div>
+                                <div style="font-size:0.92rem;color:var(--text);line-height:1.6;">
+                                    <strong>Der kurze Nachtest (nur ca. 5 Minuten):</strong><br>
+                                    In genau 48 Stunden folgt ein kurzer Abruftest, um die Langzeit-Behaltensleistung zu
+                                    erfassen. Du erhältst am Ende von Teil 1 direkt Deinen Link (und kannst ihn Dir per
+                                    WhatsApp merken).
+                                </div>
+                            </div>
+                        </div>
+
+                        <p style="font-size:0.88rem;color:var(--muted);margin-bottom:0;">
+                            💡 <strong>Wichtig:</strong> Dein persönlicher Teilnehmer-Code verbindet Teil 1 und Teil 2
+                            vollkommen anonym miteinander.
+                        </p>
+                    </div>
+
+                    <div class="btn-row" style="text-align:right;">
+                        <button class="btn btn-p btn-sm" onclick="show('s-consent')">Weiter zur Einwilligung →</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ════ SCREEN: DATENSCHUTZERKLÄRUNG & EINWILLIGUNG ════ -->
+            <section id="s-consent" class="screen">
+                <div style="width:100%;max-width:580px;text-align:center;">
+                    <div class="avi">🔒</div>
+                    <h2 style="margin-bottom:0.3rem;">Datenschutz &amp; Einwilligung</h2>
+                    <p class="muted" style="margin-bottom:1.3rem;font-size:0.9rem;">Bitte lies die folgenden Hinweise
+                        sorgfältig durch und bestätige Deine Teilnahme.</p>
+
+                    <div class="consent-box">
+                        <strong>Was wird erhoben?</strong><br>
+                        Im Rahmen dieser Studie werden Deine Eingaben (Tippzeiten, Fehlerquoten, Antworten), Deine
+                        Angaben im Motivationsfragebogen (KIM) sowie Deine demografischen Daten (Alter, Muttersprache)
+                        erfasst.<br><br>
+
+                        <strong>Anonymität &amp; Datenschutz</strong><br>
+                        Alle Daten werden <strong>vollständig anonymisiert</strong> erhoben. Es werden keine Namen
+                        gespeichert. Deine Daten werden ausschließlich für die wissenschaftliche Auswertung dieser
+                        Bachelorarbeit verwendet und nicht an Dritte weitergegeben.<br><br>
+
+                        <strong>Freiwilligkeit</strong><br>
+                        Die Teilnahme ist <strong>freiwillig</strong>. Du kannst die Studie jederzeit ohne Angabe von
+                        Gründen abbrechen, ohne dass Dir daraus Nachteile entstehen.<br><br>
+
+                        <strong>Datenverarbeitung</strong><br>
+                        Die erhobenen Daten werden gemäß der <strong>DSGVO</strong> und den Datenschutzrichtlinien der
+                        Hochschule verarbeitet. Nach Abschluss der Studie werden die Rohdaten sicher gelöscht.<br><br>
+
+                        <strong>Kontakt</strong><br>
+                        Bei Fragen zur Studie wende Dich an:<br>
+                        Erika Rewunow · <a href="mailto:erika.rewunow@yahoo.de"
+                            style="color:#818cf8;text-decoration:none;">erika.rewunow@yahoo.de</a>
+                    </div>
+
+                    <label class="consent-check-row">
+                        <input type="checkbox" id="consent-check" onchange="updateConsentBtn()">
+                        <span>Ich habe die Datenschutzerklärung gelesen und verstanden. Ich erkläre mich freiwillig
+                            bereit, an dieser Studie teilzunehmen, und stimme der anonymisierten Verarbeitung meiner
+                            Daten zu wissenschaftlichen Zwecken zu.</span>
+                    </label>
+
+                    <div class="btn-row">
+                        <button id="consent-btn" class="btn btn-p btn-sm" onclick="show('s-setup')" disabled
+                            style="opacity:0.4;cursor:not-allowed;">
+                            Ich stimme zu &amp; weiter →
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ════ SCREEN: SETUP (Teilnehmer-ID + Automatische Balancierung) ════ -->
+            <section id="s-setup" class="screen">
+                <h1 style="margin-bottom:0.6rem;">Willkommen zur Vokabel-Studie</h1>
+                <p class="muted" style="margin-bottom:1.4rem;max-width:540px;line-height:1.6;font-size:0.95rem;">
+                    Vielen Dank für Deine Teilnahme! Bitte erstelle Deinen persönlichen Teilnehmer-Code (z.&nbsp;B. die
+                    ersten beiden Buchstaben Deines Vornamens + Geburtsmonat wie <strong>ER05</strong>).
+                </p>
+
+                <div style="width:100%;max-width:540px;display:flex;flex-direction:column;gap:1.1rem;">
+                    <div style="text-align:left;">
+                        <label
+                            style="font-size:0.88rem;color:var(--muted);display:block;margin-bottom:0.4rem;font-weight:600;">Dein
+                            persönlicher Code:</label>
+                        <input type="text" id="inp-id" placeholder="z. B. ER05" oninput="onIdInput()"
+                            style="font-size:1.25rem;font-weight:600;letter-spacing:1px;text-align:center;">
+                    </div>
+
+                    <div id="group-info-badge"
+                        style="background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.3);padding:0.75rem 1rem;border-radius:12px;font-size:0.85rem;color:#c7d2fe;display:flex;align-items:center;justify-content:space-between;">
+                        <span>Versuchsplan: <strong id="lbl-assigned-group">Gruppe 1 (Ausbalanciert)</strong></span>
+                        <span style="font-size:0.75rem;opacity:0.85;">(Automatisch zugeteilt)</span>
+                    </div>
+
+                    <button class="btn btn-p btn-full" onclick="startSession()"
+                        style="font-size:1.05rem;padding:1rem;">Studie jetzt starten →</button>
+
+                    <!-- Einklappbare Versuchsleiter-Einstellungen -->
+                    <details
+                        style="margin-top:0.6rem;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:0.6rem 0.9rem;background:rgba(255,255,255,0.02);font-size:0.82rem;color:var(--muted);text-align:left;">
+                        <summary style="cursor:pointer;font-weight:500;">⚙️ Manuelle Einstellungen für Versuchsleitung
+                            (optional)</summary>
+                        <div class="order-setup-box" style="margin-top:0.8rem;">
+                            <div class="order-row">
+                                <div class="order-item">
+                                    <label>1. Durchgang</label>
+                                    <select id="sel-step-1" class="order-select">
+                                        <option value="A" selected>A</option>
+                                        <option value="B">B</option>
+                                        <option value="C">C</option>
+                                    </select>
+                                    <label style="margin-top:0.45rem;">Liste</label>
+                                    <select id="sel-list-1" class="order-select"
+                                        style="font-size:0.82rem;padding:0.35rem 0.2rem;">
+                                        <option value="1" selected>1</option>
+                                        <option value="2">2</option>
+                                        <option value="3">3</option>
+                                    </select>
+                                </div>
+                                <div class="order-item">
+                                    <label>2. Durchgang</label>
+                                    <select id="sel-step-2" class="order-select">
+                                        <option value="A">A</option>
+                                        <option value="B" selected>B</option>
+                                        <option value="C">C</option>
+                                    </select>
+                                    <label style="margin-top:0.45rem;">Liste</label>
+                                    <select id="sel-list-2" class="order-select"
+                                        style="font-size:0.82rem;padding:0.35rem 0.2rem;">
+                                        <option value="1">1</option>
+                                        <option value="2" selected>2</option>
+                                        <option value="3">3</option>
+                                    </select>
+                                </div>
+                                <div class="order-item">
+                                    <label>3. Durchgang</label>
+                                    <select id="sel-step-3" class="order-select">
+                                        <option value="A">A</option>
+                                        <option value="B">B</option>
+                                        <option value="C" selected>C</option>
+                                    </select>
+                                    <label style="margin-top:0.45rem;">Liste</label>
+                                    <select id="sel-list-3" class="order-select"
+                                        style="font-size:0.82rem;padding:0.35rem 0.2rem;">
+                                        <option value="1">1</option>
+                                        <option value="2">2</option>
+                                        <option value="3" selected>3</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </details>
+                </div>
+            </section>
+
+            <!-- ════ SCREEN: INSTRUKTION (Generisch) ════ -->
+            <section id="s-instr" class="screen">
+                <div class="info-card" style="text-align:center;">
+                    <div class="avi">🤖</div>
+                    <h2 id="instr-title" style="margin-bottom:0.6rem;"></h2>
+                    <p id="instr-text" class="muted" style="font-size:0.95rem;line-height:1.7;margin-bottom:1.5rem;">
+                    </p>
+                    <button id="btn-instr-ok" class="btn btn-p btn-sm">OK, verstanden →</button>
+                </div>
+            </section>
+
+            <!-- ════ SCREEN: VORBEREITUNG & EINPRÄGEN (Vor Kalibrierung) ════ -->
+            <section id="s-calib-intro" class="screen">
+                <div class="info-card" style="text-align:center;max-width:580px;">
+                    <div class="avi">📖</div>
+                    <h2 style="margin-bottom:0.8rem;">Durchgang <span id="calib-intro-num"></span> von 3</h2>
+                    <div
+                        style="font-size:1.05rem;line-height:1.8;margin-bottom:1.6rem;text-align:left;background:rgba(255,255,255,0.04);padding:1.2rem 1.4rem;border-radius:14px;border:1px solid var(--border);">
+                        Bitte präge Dir die englischen Wörter gut ein. Wenn Du das Gefühl hast, Du kannst das Wort
+                        auswendig, tippe es bitte ab.
+                    </div>
+                    <button class="btn btn-p btn-sm" onclick="startCalibration()">Starten →</button>
+                </div>
+            </section>
+
+            <!-- ════ SCREEN: BLOCK INTRO (Vor 10-Minuten-Training) ════ -->
+            <section id="s-block-intro" class="screen">
+                <div class="info-card" style="text-align:center;max-width:580px;">
+                    <div class="avi">🎯</div>
+                    <h2 style="margin-bottom:0.8rem;">Durchgang <span id="block-intro-num"></span> von 3</h2>
+                    <div id="block-intro-desc"
+                        style="font-size:1.02rem;line-height:1.75;margin-bottom:1.4rem;text-align:left;background:rgba(255,255,255,0.04);padding:1.1rem 1.4rem;border-radius:14px;border:1px solid var(--border);">
+                    </div>
+                    <p style="font-weight:600;color:var(--success);margin-bottom:1.4rem;">Viel Erfolg und gib Dein
+                        Bestes!</p>
+                    <button class="btn btn-p btn-sm" onclick="startTraining()">Training starten →</button>
+                </div>
+            </section>
+
+            <!-- ════ SCREEN: TRAINING & KALIBRIERUNG ════ -->
+            <section id="s-training" class="screen">
+                <div class="card" style="text-align:left;">
+                    <div class="train-top" style="width:100%;margin-bottom:0.6rem;">
+                        <div style="display:flex;align-items:flex-start;justify-content:space-between;width:100%;">
+                            <div style="text-align:left;">
+                                <div id="word-de">---</div>
+                                <!-- Zielwort wird während der Einpräge-Phase angezeigt -->
+                                <div id="word-tgt-reveal"></div>
+                                <div id="media-area"></div>
+                            </div>
+                            <div id="memorize-clock" class="circular-clock" title="Einprägezeit (10 Sekunden)"
+                                style="margin-left:auto;align-self:flex-start;margin-top:0.4rem;">
+                                <svg viewBox="0 0 48 48" width="48" height="48">
+                                    <circle cx="24" cy="24" r="20" fill="rgba(15, 23, 42, 0.75)"
+                                        stroke="rgba(255, 255, 255, 0.12)" stroke-width="3" />
+                                    <line x1="24" y1="5.5" x2="24" y2="8" stroke="rgba(255, 255, 255, 0.35)"
+                                        stroke-width="1.5" stroke-linecap="round" />
+                                    <line x1="42.5" y1="24" x2="40" y2="24" stroke="rgba(255, 255, 255, 0.35)"
+                                        stroke-width="1.5" stroke-linecap="round" />
+                                    <line x1="24" y1="42.5" x2="24" y2="40" stroke="rgba(255, 255, 255, 0.35)"
+                                        stroke-width="1.5" stroke-linecap="round" />
+                                    <line x1="5.5" y1="24" x2="8" y2="24" stroke="rgba(255, 255, 255, 0.35)"
+                                        stroke-width="1.5" stroke-linecap="round" />
+                                    <circle id="clock-ring" cx="24" cy="24" r="20" fill="none" stroke="url(#clock-grad)"
+                                        stroke-width="3.5" stroke-linecap="round" stroke-dasharray="125.66"
+                                        stroke-dashoffset="0" transform="rotate(-90 24 24)" />
+                                    <defs>
+                                        <linearGradient id="clock-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#34d399" />
+                                            <stop offset="100%" stop-color="#10b981" />
+                                        </linearGradient>
+                                    </defs>
+                                    <text id="clock-num" x="24" y="25.5" text-anchor="middle" dominant-baseline="middle"
+                                        fill="#34d399" font-size="13" font-weight="700"
+                                        font-family="'Outfit', sans-serif">10</text>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Eingabefeld: Bündig mit den Wörtern links platziert -->
+                    <div style="max-width:440px;margin:1.2rem 0 0 0;text-align:left;">
+                        <input type="text" id="ans-input" placeholder="Wort eingeben..." autocomplete="off"
+                            autocorrect="off" autocapitalize="none" spellcheck="false" style="width:100%;">
+                        <div id="feedback" style="text-align:left;"></div>
+                        <div class="dots" id="dots" style="justify-content:flex-start;margin-top:0.7rem;">
+                            <div class="dot"></div>
+                            <div class="dot"></div>
+                            <div class="dot"></div>
+                            <div class="dot"></div>
+                            <div class="dot"></div>
+                        </div>
+                    </div>
+
+                    <div id="phase-info"></div>
+                </div>
+            </section>
+
+            <!-- ════ SCREEN: KIM - LERNMOTIVATION & ERLEBEN (Hypothese 2 & 3) ════ -->
+            <section id="s-nasa" class="screen">
+                <h2>Lernmotivation &amp; Erleben</h2>
+                <p class="muted">Bitte beurteile Deine Motivation, Lernfreude und Dein Kompetenzerleben in diesem
+                    Durchgang.</p>
+                <div class="q-wrap" id="nasa-items"></div>
+                <button class="btn btn-p btn-full" onclick="submitNASA()">Weiter →</button>
+            </section>
+
+            <!-- ════ SCREEN: SMZF & METHODEN-RANKING (Hypothese 2 & 3) ════ -->
+            <section id="s-smzf" class="screen">
+                <h2>Abschlussfragebogen &amp; Ranking</h2>
+                <p class="muted">Abschließende Gesamteinschätzung und Dein persönliches Ranking der 3 Lernmethoden
+                    (Platz 1, 2 und 3).</p>
+                <div class="q-wrap" id="smzf-items"></div>
+                <button class="btn btn-p btn-full" onclick="submitSMZF()">Abschließen &amp; Unmittelbaren Test starten
+                    →</button>
+            </section>
+
+            <!-- ════ SCREEN: TEST (Unmittelbar oder 48h Post-Test) ════ -->
+            <section id="s-final" class="screen">
+                <div class="card">
+                    <div id="ft-header-title"
+                        style="font-size:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:0.5rem;">
+                        Vokabeltest – Alle 30 Vokabeln
+                    </div>
+                    <div class="ft-word" id="ft-word" style="font-size:2.5rem;font-weight:300;margin-bottom:0.5rem;">---
+                    </div>
+                    <div class="ft-count" id="ft-count" style="font-size:0.8rem;color:var(--muted);">Frage 1 / 30</div>
+                    <div style="max-width:380px;margin:0.8rem auto 0;">
+                        <input type="text" id="ft-input" placeholder="Englische Übersetzung..." autocomplete="off"
+                            autocorrect="off" autocapitalize="none" spellcheck="false">
+                        <div id="ft-feedback" style="height:1.4rem;margin-top:0.5rem;font-size:0.9rem;"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ════ SCREEN: ABSCHLUSS & EXPORT ════ -->
+            <section id="s-end" class="screen">
+                <div class="info-card" style="max-width:640px;">
+                    <div class="avi">✅</div>
+                    <h1 style="margin-bottom:0.3rem;">Sitzung erfolgreich beendet!</h1>
+                    <div id="end-stats"
+                        style="font-size:0.9rem;color:var(--muted);line-height:1.8;margin-bottom:1.2rem;"></div>
+
+                    <!-- 48-Stunden-Posttest Erinnerungs-Karte -->
+                    <div id="posttest-reminder-card"
+                        style="margin:1.4rem 0;padding:1.2rem;border-radius:16px;background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.35);text-align:left;">
+                        <div
+                            style="font-weight:700;color:#c7d2fe;font-size:1.05rem;display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
+                            <span>⏰</span> Wichtiger Teil 2: Dein 48-Stunden-Test
+                        </div>
+                        <p style="font-size:0.9rem;color:var(--text);line-height:1.6;margin-bottom:0.9rem;">
+                            Um zu messen, was wirklich im Langzeitgedächtnis geblieben ist, folgt in genau 48 Stunden
+                            ein kurzer 5-Minuten-Test.<br>
+                            <strong>Fällig am:</strong> <span id="posttest-due-date"
+                                style="color:#34d399;font-weight:700;">---</span>
+                        </p>
+                        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                            <button type="button" class="btn btn-p btn-sm" onclick="copyPosttestLink()"
+                                style="font-size:0.85rem;padding:0.6rem 1rem;">
+                                🔗 Posttest-Link kopieren
+                            </button>
+                            <button type="button" class="btn btn-o btn-sm" onclick="sharePosttestWhatsApp()"
+                                style="font-size:0.85rem;padding:0.6rem 1rem;">
+                                💬 In WhatsApp merken
+                            </button>
+                        </div>
+                    </div>
+                    <div id="cloud-sync-status"
+                        style="margin-bottom:1.2rem;padding:0.85rem 1.1rem;border-radius:14px;background:rgba(99,102,241,0.15);border:1px solid rgba(99,102,241,0.3);font-size:0.88rem;display:flex;align-items:center;gap:0.7rem;">
+                        <span id="cloud-sync-icon" style="font-size:1.3rem;">☁️</span>
+                        <span id="cloud-sync-text">Daten werden automatisch übertragen...</span>
+                    </div>
+                    <div style="display:flex;gap:0.7rem;flex-wrap:wrap;">
+                        <button class="btn btn-p" onclick="exportCSV()">📥 CSV herunterladen</button>
+                        <button class="btn btn-o" onclick="copyDataClipboard()">📋 In Zwischenablage kopieren</button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <footer>
+            <div id="avi-wrap">
+                <div class="avi-sm">🤖</div>
+                <div id="avi-msg">Bereit für die Studie.</div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // ═══════════════════════════════════════════════════════
+        // VOKABELDATENSÄTZE — 3 Listen à 10 Vokabeln mit 100% exakten Emojis
+        // ═══════════════════════════════════════════════════════
+        const VOCAB = {
+            1: [
+                { src: "Schraubenschlüssel", tgt: "wrench", img: "🔧" },
+                { src: "Säge", tgt: "saw", img: "🪚" },
+                { src: "Reißzwecke", tgt: "thumbtack", img: "📌" },
+                { src: "Beil", tgt: "hatchet", img: "🪓" },
+                { src: "Leiter", tgt: "ladder", img: "🪜" },
+                { src: "Magnet", tgt: "magnet", img: "🧲" },
+                { src: "Fernrohr", tgt: "telescope", img: "🔭" },
+                { src: "Mikroskop", tgt: "microscope", img: "🔬" },
+                { src: "Sanduhr", tgt: "hourglass", img: "⏳" },
+                { src: "Kompass", tgt: "compass", img: "🧭" },
+            ],
+            2: [
+                { src: "Igel", tgt: "hedgehog", img: "🦔" },
+                { src: "Dachs", tgt: "badger", img: "🦡" },
+                { src: "Biber", tgt: "beaver", img: "🦫" },
+                { src: "Pfau", tgt: "peacock", img: "🦚" },
+                { src: "Schwan", tgt: "swan", img: "🦢" },
+                { src: "Papagei", tgt: "parrot", img: "🦜" },
+                { src: "Flamingo", tgt: "flamingo", img: "🦩" },
+                { src: "Marienkäfer", tgt: "ladybug", img: "🐞" },
+                { src: "Grille", tgt: "cricket", img: "🦗" },
+                { src: "Fledermaus", tgt: "bat", img: "🦇" },
+            ],
+            3: [
+                { src: "Sicherheitsnadel", tgt: "safetypin", img: "🧷" },
+                { src: "Taschenlampe", tgt: "flashlight", img: "🔦" },
+                { src: "Mausefalle", tgt: "mousetrap", img: "🪤" },
+                { src: "Besen", tgt: "broom", img: "🧹" },
+                { src: "Vorhängeschloss", tgt: "padlock", img: "🔒" },
+                { src: "Kerze", tgt: "candle", img: "🕯️" },
+                { src: "Büroklammer", tgt: "paperclip", img: "📎" },
+                { src: "Spiegel", tgt: "mirror", img: "🪞" },
+                { src: "Feuerlöscher", tgt: "fireextinguisher", img: "🧯" },
+                { src: "Glocke", tgt: "bell", img: "🔔" },
+            ],
+        };
+
+        // ═══════════════════════════════════════════════════════
+        // KIM — KURZSKALA INTRINSISCHE MOTIVATION (Wilde et al., 2009 / Deci & Ryan)
+        // ═══════════════════════════════════════════════════════
+        const KIM_ITEMS = [
+            { id: "interest_1", subscale: "Interesse/Vergnügen", text: "Mir gefiel die Ausübung dieser Tätigkeit sehr gut." },
+            { id: "interest_2", subscale: "Interesse/Vergnügen", text: "Diese Tätigkeit hat Spaß gemacht." },
+            { id: "interest_3", subscale: "Interesse/Vergnügen", text: "Ich würde diese Tätigkeit als sehr interessant bezeichnen." }
+        ];
+
+        const LIKERT_5_LABELS = {
+            1: "trifft überhaupt nicht zu",
+            2: "trifft nicht zu",
+            3: "teils, teils",
+            4: "trifft zu",
+            5: "trifft völlig zu"
+        };
+
+        // ═══════════════════════════════════════════════════════
+        // SMZF (Subjektiver Modalitäts- und Zufriedenheitsfragebogen)
+        // ═══════════════════════════════════════════════════════
+        const SMZF_LIKERT = [
+            { id: "smzf_eff", text: "Ich empfand die adaptive Steuerung des Vokabeltrainers als hilfreich für meinen Lernprozess." },
+            { id: "smzf_sat", text: "Insgesamt bin ich mit meinem erzielten Lernerfolg sehr zufrieden." },
+            { id: "smzf_mot", text: "Die Darbietungsformen haben mich beim Lernen motiviert." },
+            { id: "smzf_con", text: "Ich konnte mich während der verschiedenen Durchgänge gut konzentrieren." },
+        ];
+
+        // ═══════════════════════════════════════════════════════
+        // GLOBAL STATE
+        // ═══════════════════════════════════════════════════════
+        const S = {
+            userId: '',
+            blockOrder: ['A', 'B', 'C'], // 3 Bedingungen, Reihenfolge per Lateinischem Quadrat
+            listOrder: [1, 2, 3],         // 3 Wortlisten, orthogonal balanciert
+
+            currentBlockIndex: -1,
+            currentCond: null,
+            currentListNum: null,
+            trainingPhase: null, // 'calibration' | 'training'
+
+            currentVocab: [],
+            wordData: {},
+            currentWord: null,
+            wordStartTime: null,
+            lastWord: null,
+            queue: [],
+            wordsProcessed: 0,
+
+            // Block-Scores aus allen 5er-Blöcken der 7 Minuten (für A, B, C)
+            // Daraus wird der exakte Gesamtdurchschnitt berechnet!
+            conditionBlockScores: { A: [], B: [], C: [] },
+            conditionAvgScores: { A: null, B: null, C: null },
+            bestCondition: 'A', // Die Bedingung mit dem niedrigsten durchschnittlichen Block-Score
+
+            // CIE Adaptivität (Bedingung D)
+            currentMode: 'SCAFFOLDING',
+            totalBlocks: 0,
+            blockCounter: 0,
+            blockErrors: 0,
+            blockLatencies: [],
+            lastBlockScore: 0,
+            seqIndex: 0,
+
+            // Timers
+            sessionStart: null,
+            blockDuration: 10 * 60, // 10 Minuten Training
+            timerIv: null,
+            scaffoldTimeout: null,
+            memorizeIv: null, // Interval der 10s-Einpräge-Phase
+
+            // Messungen
+            kimResults: {},            // { A: {interest:..., competence:..., pressure:...}, ... }
+            conditionSatisfaction: {}, // { A: 75, B: 60, ... } für H2 & H3
+            ranking: { rank1: '', rank2: '', rank3: '' }, // Platz 1, 2 und 3
+            preferredMedium: '',       // Für Hypothese 3 (= rank1)
+            smzfAnswers: {},
+
+            allWords: [],
+            ftQueue: [],
+            ftAnswers: [],
+            ftIndex: 0,
+
+            logs: [],
+        };
+
+        // ═══════════════════════════════════════════════════════
+        // UI & NAVIGATION
+        // ═══════════════════════════════════════════════════════
+        function show(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            const el = document.getElementById(id);
+            if (el) el.classList.add('active');
+            const main = document.querySelector('main');
+            if (main) main.scrollTop = 0;
+            window.scrollTo(0, 0);
+        }
+        function updateConsentBtn() {
+            const cb = document.getElementById('consent-check');
+            const btn = document.getElementById('consent-btn');
+            if (cb && btn) {
+                btn.disabled = !cb.checked;
+                btn.style.opacity = cb.checked ? '1' : '0.4';
+                btn.style.cursor = cb.checked ? 'pointer' : 'not-allowed';
+            }
+        }
+        function avi(msg) { document.getElementById('avi-msg').textContent = msg; }
+        function prog(pct) { document.getElementById('prog-bar').style.width = pct + '%'; }
+        function rnd(n) { return Math.floor(Math.random() * n); }
+        function shuffle(a) {
+            const arr = [...a];
+            for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[arr[i], arr[j]] = [arr[j], arr[i]]; }
+            return arr;
+        }
+        function lev(a, b) {
+            const m = [];
+            for (let i = 0; i <= b.length; i++) m[i] = [i];
+            for (let j = 0; j <= a.length; j++) m[0][j] = j;
+            for (let i = 1; i <= b.length; i++) for (let j = 1; j <= a.length; j++)
+                m[i][j] = b[i - 1] === a[j - 1] ? m[i - 1][j - 1] : Math.min(m[i - 1][j - 1] + 1, m[i][j - 1] + 1, m[i - 1][j] + 1);
+            return m[b.length][a.length];
+        }
+
+        // ═══════════════════════════════════════════════════════
+        // BALANCIERTER VERSUCHSPLAN (Graeco-Lateinisches Quadrat)
+        // ═══════════════════════════════════════════════════════
+        const BALANCED_PLAN = [
+            { conds: ['A', 'B', 'C'], lists: [1, 2, 3] }, // VP 1, 7, 13, 19, 25, 31, 37
+            { conds: ['B', 'C', 'A'], lists: [3, 1, 2] }, // VP 2, 8, 14, 20, 26, 32, 38
+            { conds: ['C', 'A', 'B'], lists: [2, 3, 1] }, // VP 3, 9, 15, 21, 27, 33, 39
+            { conds: ['C', 'B', 'A'], lists: [3, 2, 1] }, // VP 4, 10, 16, 22, 28, 34, 40
+            { conds: ['A', 'C', 'B'], lists: [2, 1, 3] }, // VP 5, 11, 17, 23, 29, 35, 41
+            { conds: ['B', 'A', 'C'], lists: [1, 3, 2] }  // VP 6, 12, 18, 24, 30, 36, 42
+        ];
+
+        function onIdInput() {
+            const raw = document.getElementById('inp-id').value.trim();
+            const m = raw.match(/(\d+)/);
+            if (!m) return;
+            const num = parseInt(m[1], 10);
+            if (num >= 1 && num <= 42) {
+                applyPlanIndex((num - 1) % 6, `✓ Auto-belegt für VP${String(num).padStart(2, '0')} (Lateinisches Quadrat)`);
+            }
+        }
+
+        function applyPlanIndex(idx, hintText) {
+            const p = BALANCED_PLAN[idx];
+            document.getElementById('sel-step-1').value = p.conds[0];
+            document.getElementById('sel-list-1').value = String(p.lists[0]);
+            document.getElementById('sel-step-2').value = p.conds[1];
+            document.getElementById('sel-list-2').value = String(p.lists[1]);
+            document.getElementById('sel-step-3').value = p.conds[2];
+            document.getElementById('sel-list-3').value = String(p.lists[2]);
+
+            const hint = document.getElementById('plan-autofill-hint');
+            if (hint) {
+                hint.textContent = hintText || `Reihenfolge: ${p.conds[0]}(L${p.lists[0]}) → ${p.conds[1]}(L${p.lists[1]}) → ${p.conds[2]}(L${p.lists[2]})`;
+                hint.style.color = '#10b981';
+            }
+        }
+
+        function randomizeSetup() {
+            const idx = Math.floor(Math.random() * 6);
+            applyPlanIndex(idx, `🎲 Zufällig gewählte balancierte Konfiguration (${idx + 1}/6)`);
+        }
+
+        function hdrInfo() {
+            const cond = S.currentCond ? `Bed. <strong>${S.currentCond}</strong> (Liste ${S.currentListNum}) · Durchgang <strong>${S.currentBlockIndex + 1}/3</strong>` : '';
+            document.getElementById('hdr-info').innerHTML = `ID: <strong>${S.userId}</strong>${cond ? ' · ' + cond : ''}`;
+        }
+
+        // ═══════════════════════════════════════════════════════
+        // SESSION START
+        // ═══════════════════════════════════════════════════════
+        // 6-faches Lateinisches Quadrat (Vollständig balanciert gegen Reihenfolge- & Listeneffekte)
+        const LATIN_SQUARE_GROUPS = [
+            { id: 1, name: "Gruppe 1 (A-B-C / 1-2-3)", blocks: ['A', 'B', 'C'], lists: [1, 2, 3] },
+            { id: 2, name: "Gruppe 2 (A-C-B / 1-3-2)", blocks: ['A', 'C', 'B'], lists: [1, 3, 2] },
+            { id: 3, name: "Gruppe 3 (B-A-C / 2-1-3)", blocks: ['B', 'A', 'C'], lists: [2, 1, 3] },
+            { id: 4, name: "Gruppe 4 (B-C-A / 2-3-1)", blocks: ['B', 'C', 'A'], lists: [2, 3, 1] },
+            { id: 5, name: "Gruppe 5 (C-A-B / 3-1-2)", blocks: ['C', 'A', 'B'], lists: [3, 1, 2] },
+            { id: 6, name: "Gruppe 6 (C-B-A / 3-2-1)", blocks: ['C', 'B', 'A'], lists: [3, 2, 1] }
+        ];
+
+        let assignedGroup = LATIN_SQUARE_GROUPS[0];
+
+        function autoAssignGroup() {
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+
+                // Teilnehmer-ID aus URL laden (?vp=VP01 oder ?id=VP01) oder automatisch generieren
+                let vpParam = urlParams.get('vp') || urlParams.get('id');
+                if (vpParam) {
+                    const inp = document.getElementById('inp-id');
+                    if (inp) inp.value = vpParam;
+                    localStorage.setItem('cie_vp_id', vpParam);
+                } else {
+                    // Automatische Zufalls-ID generieren (z. B. VP-5823), damit jede ID garantiert einzigartig ist
+                    let autoId = localStorage.getItem('cie_vp_id');
+                    if (!autoId) {
+                        const rand = Math.floor(1000 + Math.random() * 9000);
+                        autoId = `VP-${rand}`;
+                        localStorage.setItem('cie_vp_id', autoId);
+                    }
+                    const inp = document.getElementById('inp-id');
+                    if (inp && !inp.value) inp.value = autoId;
+                }
+
+                // 1. URL Parameter ?g=1..6
+                let gParam = parseInt(urlParams.get('g') || urlParams.get('group'), 10);
+
+                if (!gParam || gParam < 1 || gParam > 6) {
+                    // 2. Automatischer Wechsel im Browser (1..6)
+                    let lastG = parseInt(localStorage.getItem('cie_last_group') || '0', 10);
+                    gParam = (lastG % 6) + 1;
+                    localStorage.setItem('cie_last_group', gParam);
+                }
+
+                assignedGroup = LATIN_SQUARE_GROUPS[gParam - 1];
+
+                document.getElementById('sel-step-1').value = assignedGroup.blocks[0];
+                document.getElementById('sel-step-2').value = assignedGroup.blocks[1];
+                document.getElementById('sel-step-3').value = assignedGroup.blocks[2];
+
+                document.getElementById('sel-list-1').value = assignedGroup.lists[0];
+                document.getElementById('sel-list-2').value = assignedGroup.lists[1];
+                document.getElementById('sel-list-3').value = assignedGroup.lists[2];
+
+                const badge = document.getElementById('lbl-assigned-group');
+                if (badge) badge.textContent = `Gruppe ${assignedGroup.id} (${assignedGroup.blocks.join('-')})`;
+            } catch (e) {
+                console.warn('Auto assign group fallback', e);
+            }
+        }
+
+        // Bei Seitenaufruf Gruppe sofort initialisieren
+        window.addEventListener('DOMContentLoaded', autoAssignGroup);
+
+        function startSession() {
+            S.userId = document.getElementById('inp-id').value.trim();
+            if (!S.userId) { alert('Bitte gib Deinen persönlichen Teilnehmer-Code ein (z. B. ER05)!'); return; }
+
+            const s1 = document.getElementById('sel-step-1').value;
+            const s2 = document.getElementById('sel-step-2').value;
+            const s3 = document.getElementById('sel-step-3').value;
+
+            const l1 = parseInt(document.getElementById('sel-list-1').value, 10);
+            const l2 = parseInt(document.getElementById('sel-list-2').value, 10);
+            const l3 = parseInt(document.getElementById('sel-list-3').value, 10);
+
+            // Genau 3 Blöcke à 10 Minuten
+            S.blockOrder = [s1, s2, s3];
+            S.listOrder = [l1, l2, l3];
+            S.assignedGroupId = assignedGroup ? assignedGroup.id : 1;
+
+            S.allWords = [...VOCAB[1], ...VOCAB[2], ...VOCAB[3]];
+            S.logs = [];
+            S.conditionStats = {
+                A: { errors: 0, latencySum: 0, count: 0, correctHits: 0 },
+                B: { errors: 0, latencySum: 0, count: 0, correctHits: 0 },
+                C: { errors: 0, latencySum: 0, count: 0, correctHits: 0 },
+            };
+
+            hdrInfo();
+            S.currentBlockIndex = -1;
+            startNextBlock();
+        }
+
+        function showInstruction(title, text, onOk) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('instr-title').textContent = title;
+            document.getElementById('instr-text').textContent = text;
+            document.getElementById('s-instr').classList.add('active');
+            const btn = document.getElementById('btn-instr-ok');
+            const handler = () => { btn.removeEventListener('click', handler); onOk(); };
+            btn.addEventListener('click', handler);
+        }
+
+        // ═══════════════════════════════════════════════════════
+        // BLOCK-MANAGEMENT (Tag 1)
+        // ═══════════════════════════════════════════════════════
+        const COND_META = {
+            A: { label: 'Bedingung A', color: 'pill-A', icon: '🖼️', modal: 'Text + Bild', text: 'Präsentation als deutsches Wort mit visuellem Bildreiz.' },
+            B: { label: 'Bedingung B', color: 'pill-B', icon: '🔊', modal: 'Text + Audio', text: 'Präsentation als deutsches Wort mit auditiver Sprachausgabe.' },
+            C: { label: 'Bedingung C', color: 'pill-C', icon: '🖼️🔊', modal: 'Text + Bild + Audio', text: 'Statische multimodale Darbietung über alle Sinneskanäle.' }
+        };
+
+        function determineBestCondition() {
+            const conds = ['A', 'B', 'C'];
+            let best = 'A';
+            let minAvgScore = 999999;
+
+            // Berechne für jede Bedingung (A, B, C) den Durchschnitt aller absolvierten Block-Scores:
+            conds.forEach(c => {
+                const scores = S.conditionBlockScores[c] || [];
+                const avgScore = scores.length > 0
+                    ? (scores.reduce((sum, val) => sum + val, 0) / scores.length)
+                    : 0.5;
+
+                S.conditionAvgScores[c] = parseFloat(avgScore.toFixed(4));
+
+                // Niedrigster Durchschnitt = geringste Interferenz = beste Bedingung!
+                if (avgScore < minAvgScore) {
+                    minAvgScore = avgScore;
+                    best = c;
+                }
+            });
+
+            S.bestCondition = best;
+            return best;
+        }
+
+        function startNextBlock() {
+            S.currentBlockIndex++;
+            if (S.currentBlockIndex >= S.blockOrder.length) {
+                // Alle 3 Blöcke durchlaufen -> jetzt SMZF & Unmittelbarer Test
+                startSMZF();
+                return;
+            }
+
+            S.currentCond = S.blockOrder[S.currentBlockIndex];
+            S.currentListNum = S.listOrder[S.currentBlockIndex];
+            S.currentVocab = shuffle([...VOCAB[S.currentListNum]]);
+
+            S.wordData = {};
+            S.currentVocab.forEach(v => {
+                S.wordData[v.tgt] = { errors: 0, streak: 0, baseline: 3.0, score: 0.0, exposures: 0, lastLatency: 0 };
+            });
+            S.queue = [];
+            S.wordsProcessed = 0;
+            S.lastWord = null;
+            S.currentMode = 'SCAFFOLDING';
+            S.totalBlocks = 0;
+            S.seqIndex = 0;
+
+            hdrInfo();
+            prog(5 + S.currentBlockIndex * 28);
+
+            const blockNum = S.currentBlockIndex + 1;
+            const calibNumEl = document.getElementById('calib-intro-num');
+            if (calibNumEl) calibNumEl.textContent = blockNum;
+
+            show('s-calib-intro');
+            avi(`Durchgang ${blockNum}: Wörter in Ruhe einprägen`);
+        }
+
+        function showBlockTrainingIntro() {
+            const blockNum = S.currentBlockIndex + 1;
+            const numEl = document.getElementById('block-intro-num');
+            if (numEl) numEl.textContent = blockNum;
+
+            let comboText = 'einem Bild';
+            if (S.currentCond === 'A') comboText = 'einem Bild';
+            else if (S.currentCond === 'B') comboText = 'Ton';
+            else if (S.currentCond === 'C') comboText = 'Bild und Ton';
+
+            const descEl = document.getElementById('block-intro-desc');
+            if (descEl) {
+                descEl.innerHTML = `Du hast nun <strong>10 Minuten Zeit</strong> für diesen Durchgang.<br><br>` +
+                    `Dabei werden Dir englische Vokabeln <strong>in Kombination mit ${comboText}</strong> angezeigt.<br><br>` +
+                    `Präge Dir diese Vokabeln <strong>10 Sekunden lang gut ein</strong>. Wenn das englische Wort verschwunden ist, schreibe es bitte in die Zeile.`;
+            }
+
+            show('s-block-intro');
+            avi(`Durchgang ${blockNum}: Jetzt startet das Training!`);
+        }
+
+        // ═══════════════════════════════════════════════════════
+        // KALIBRIERUNG (Vor jedem Block)
+        // ═══════════════════════════════════════════════════════
+        function startCalibration() {
+            S.trainingPhase = 'calibration';
+            S.queue = [...S.currentVocab];
+            S.wordsProcessed = 0;
+            avi('Wörter einprägen & Baseline erfassen!');
+            show('s-training');
+            nextWord();
+        }
+
+        // ═══════════════════════════════════════════════════════
+        // TRAININGSPHASE (10 Minuten)
+        // ═══════════════════════════════════════════════════════
+        function startTraining() {
+            S.trainingPhase = 'training';
+            S.queue = [];
+            S.wordsProcessed = 0;
+            S.sessionStart = Date.now();
+            S.currentMode = 'SCAFFOLDING';
+            S.totalBlocks = 0;
+            refillBlock();
+
+            if (S.timerIv) clearInterval(S.timerIv);
+            S.timerIv = setInterval(() => {
+                const rem = Math.max(0, S.blockDuration - (Date.now() - S.sessionStart) / 1000);
+                const blockProg = 5 + S.currentBlockIndex * 28 + ((S.blockDuration - rem) / S.blockDuration) * 25;
+                prog(Math.min(95, blockProg));
+                if (rem <= 0) endTraining();
+            }, 1000);
+
+            avi(`${COND_META[S.currentCond].label} – Training läuft!`);
+            show('s-training');
+            nextWord();
+        }
+
+        // ═══════════════════════════════════════════════════════
+        // RUNDE EINPRÄGE-UHR (10 Sekunden)
+        // ═══════════════════════════════════════════════════════
+        function startMemorizeClock(seconds, onComplete) {
+            stopMemorizeClock();
+            const clockEl = document.getElementById('memorize-clock');
+            const ringEl = document.getElementById('clock-ring');
+            const numEl = document.getElementById('clock-num');
+            const C = 125.66; // 2 * PI * 20
+            const totalMs = seconds * 1000;
+            const startTime = Date.now();
+
+            if (clockEl) {
+                clockEl.style.display = 'inline-flex';
+                clockEl.style.opacity = '1';
+            }
+            if (ringEl) ringEl.style.strokeDashoffset = '0';
+            if (numEl) numEl.textContent = String(seconds);
+
+            S.memorizeIv = setInterval(() => {
+                const elapsed = Date.now() - startTime;
+                const remMs = Math.max(0, totalMs - elapsed);
+                const remSec = Math.ceil(remMs / 1000);
+                const fraction = remMs / totalMs; // 1 -> 0
+
+                if (ringEl) {
+                    ringEl.style.strokeDashoffset = (C * (1 - fraction)).toFixed(2);
+                }
+                if (numEl) {
+                    numEl.textContent = String(remSec);
+                }
+
+                if (remMs <= 0) {
+                    stopMemorizeClock();
+                    if (onComplete) onComplete();
+                }
+            }, 50);
+        }
+
+        function stopMemorizeClock() {
+            if (S.memorizeIv) { clearInterval(S.memorizeIv); S.memorizeIv = null; }
+            const clockEl = document.getElementById('memorize-clock');
+            if (clockEl) {
+                clockEl.style.opacity = '0';
+                clockEl.style.display = 'none';
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════
+        // WORT-ABLAUF
+        // ═══════════════════════════════════════════════════════
+        function nextWord() {
+            // Alte Timer sauber stoppen
+            stopMemorizeClock();
+            if (S.scaffoldTimeout) { clearTimeout(S.scaffoldTimeout); S.scaffoldTimeout = null; }
+
+            if (S.trainingPhase === 'calibration' && S.queue.length === 0) {
+                showBlockTrainingIntro();
+                return;
+            }
+            if (S.trainingPhase === 'training' && S.queue.length === 0) {
+                const elapsed = (Date.now() - S.sessionStart) / 1000;
+                if (elapsed >= S.blockDuration) { endTraining(); return; }
+                refillBlock();
+            }
+
+            S.currentWord = S.queue.shift();
+            S.lastWord = S.currentWord.tgt;
+            S.wordsProcessed++;
+
+            document.getElementById('ans-input').value = '';
+            document.getElementById('ans-input').placeholder = 'Einprägen…';
+            document.getElementById('feedback').textContent = '';
+            document.getElementById('media-area').innerHTML = '';
+
+            updateHMI();
+
+            if (S.trainingPhase === 'calibration') runCalibStep();
+            else runTrainStep();
+        }
+
+        function runCalibStep() {
+            stopMemorizeClock();
+            const clockEl = document.getElementById('memorize-clock');
+            if (clockEl) clockEl.style.display = 'none';
+
+            const word = S.currentWord;
+
+            // Einpräge-Phase ohne Zeitdruck: Wort + Zielwort anzeigen
+            document.getElementById('word-de').innerHTML = `<span style="color:var(--primary)">${word.src}</span>`;
+            const tgtEl = document.getElementById('word-tgt-reveal');
+            tgtEl.textContent = word.tgt;
+            tgtEl.style.opacity = '1';
+
+            document.getElementById('media-area').innerHTML = '';
+
+            const inp = document.getElementById('ans-input');
+            inp.disabled = false;
+            inp.value = '';
+            inp.placeholder = 'Übersetze das Wort…';
+            document.getElementById('feedback').textContent = '';
+            S.wordStartTime = null;
+
+            avi(`Einprägen: ${word.src} = ${word.tgt}`);
+            inp.focus();
+        }
+
+        function runTrainStep() {
+            stopMemorizeClock();
+            const clockEl = document.getElementById('memorize-clock');
+            if (clockEl) clockEl.style.display = 'inline-flex';
+
+            const word = S.currentWord;
+            const mediaMode = resolveMedia();
+
+            document.getElementById('word-de').textContent = word.src;
+
+            // Zielwort einblenden
+            const tgtEl = document.getElementById('word-tgt-reveal');
+            tgtEl.textContent = word.tgt;
+            tgtEl.style.opacity = '1';
+
+            // Eingabefeld sperren
+            const inp = document.getElementById('ans-input');
+            inp.onfocus = null;
+            inp.disabled = true;
+            inp.value = '';
+            inp.placeholder = 'Einprägen (10s)…';
+            document.getElementById('feedback').textContent = '';
+            S.wordStartTime = null;
+
+            // Medium anzeigen + Audio abspielen
+            showMedia(mediaMode);
+            avi(`Einprägen: ${word.src} = ${word.tgt}`);
+
+            // Runde Uhr startet für 10 Sekunden
+            startMemorizeClock(10, () => {
+                // Abruf-Phase: Zielwort + Medium ausblenden
+                tgtEl.style.opacity = '0';
+                setTimeout(() => { tgtEl.textContent = ''; }, 300);
+                document.getElementById('media-area').innerHTML = '';
+                if (window.speechSynthesis) speechSynthesis.cancel();
+
+                // Eingabefeld öffnen: Unbegrenzt Zeit zum Schreiben
+                inp.disabled = false;
+                inp.placeholder = 'Übersetze…';
+                inp.focus();
+                avi('Jetzt übersetzen! → Enter zum Bestätigen');
+
+                // Scaffolding-Tipp nach 5s Inaktivität
+                if (S.currentMode === 'SCAFFOLDING') {
+                    S.scaffoldTimeout = setTimeout(() => {
+                        if (!inp.disabled && inp.value === '') {
+                            inp.placeholder = `Tipp: Beginnt mit „${word.tgt[0]}"…`;
+                            avi(`Tipp: erster Buchstabe = „${word.tgt[0].toUpperCase()}"`);
+                        }
+                    }, 5000);
+                }
+            });
+        }
+
+        function resolveMedia() {
+            switch (S.currentCond) {
+                case 'A': return 'image';
+                case 'B': return 'audio';
+                case 'C': return 'image+audio';
+                default: return 'none';
+            }
+        }
+
+        function showMedia(mode) {
+            const area = document.getElementById('media-area');
+            area.innerHTML = '';
+            if (mode === 'none' || !S.currentWord) return;
+            if (mode === 'image' || mode === 'image+audio') {
+                const s = document.createElement('span');
+                s.className = 'media-emoji';
+                s.textContent = S.currentWord.img || '❓';
+                area.appendChild(s);
+            }
+            if (mode === 'audio' || mode === 'image+audio') {
+                const btn = document.createElement('button');
+                btn.className = 'audio-btn';
+                btn.innerHTML = '🔊';
+                btn.title = 'Aussprache anhören';
+                btn.onclick = () => speak(S.currentWord.tgt);
+                area.appendChild(btn);
+                setTimeout(() => speak(S.currentWord.tgt), 350);
+            }
+        }
+
+        function speak(word) {
+            if (!window.speechSynthesis) return;
+            speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(word);
+            u.lang = 'en-US'; u.rate = 0.9;
+            speechSynthesis.speak(u);
+        }
+
+        function checkAnswer() {
+            if (S.scaffoldTimeout) { clearTimeout(S.scaffoldTimeout); S.scaffoldTimeout = null; }
+            stopMemorizeClock();
+
+            const input = document.getElementById('ans-input').value.trim().toLowerCase();
+            const target = S.currentWord.tgt.toLowerCase();
+            // Latenz: Zeit ab erstem getippten Buchstaben; falls nie getippt → 0
+            const dur = S.wordStartTime ? (Date.now() - S.wordStartTime) / 1000 : 0;
+            const dist = lev(input, target);
+            const d = S.wordData[S.currentWord.tgt];
+
+            d.lastLatency = dur;
+            if (S.trainingPhase === 'training') d.exposures++;
+
+            let ok = false;
+            if (dist === 0) {
+                if (S.trainingPhase === 'calibration') d.baseline = dur;
+                d.streak++; ok = true; feedback('correct');
+            } else if (dist <= 2) {
+                if (S.trainingPhase === 'calibration') d.baseline = Math.min(d.baseline, dur * 1.2);
+                d.errors += 0.5; d.streak = 0; ok = true; feedback('almost');
+                if (S.trainingPhase === 'training') S.blockErrors += 0.5;
+            } else {
+                d.errors++; d.streak = 0; ok = false; feedback('wrong');
+                if (S.trainingPhase === 'training') S.blockErrors++;
+            }
+
+            if (S.trainingPhase === 'training') {
+                S.blockCounter++;
+                S.blockLatencies.push(dur);
+
+                // Tracke Performanz für die ersten 3 Blöcke zur Bestimmung von Bedingung D
+                if (S.conditionStats[S.currentCond]) {
+                    const cs = S.conditionStats[S.currentCond];
+                    cs.count++;
+                    cs.latencySum += dur;
+                    if (!ok) cs.errors += 1;
+                    else if (dist <= 2) cs.errors += 0.5;
+                    if (ok && dist === 0) cs.correctHits += 1;
+                }
+
+                logRow('EVENT', S.currentCond, S.currentWord.tgt, S.currentMode, ok, dur, d.score, dist);
+                if (S.blockCounter === 5) { evaluateBlock(); logBlockSummary(); }
+            } else {
+                logRow('CALIB', S.currentCond, S.currentWord.tgt, 'CALIBRATION', ok, dur, 0, dist);
+            }
+
+            document.getElementById('ans-input').disabled = true;
+            setTimeout(nextWord, 1400);
+        }
+
+        function feedback(status) {
+            const fb = document.getElementById('feedback');
+            if (status === 'correct') {
+                fb.textContent = 'Richtig! ✓'; fb.style.color = 'var(--success)';
+                avi(['Super!', 'Genau!', 'Richtig!'][rnd(3)]);
+            } else if (status === 'almost') {
+                fb.textContent = `Fast! → ${S.currentWord.tgt}`; fb.style.color = 'var(--warning)';
+                avi('Fast richtig!');
+            } else {
+                fb.textContent = `Korrektur: ${S.currentWord.tgt}`; fb.style.color = 'var(--error)';
+                avi(['Merk Dir das Wort.', 'Festigung...'][rnd(2)]);
+            }
+        }
+
+        function updateHMI() {
+            const dots = document.querySelectorAll('#dots .dot');
+            if (S.trainingPhase === 'calibration') {
+                document.getElementById('phase-info').textContent = `Kalibrierung: ${S.wordsProcessed}/10`;
+                dots.forEach(d => d.className = 'dot');
+            } else {
+                document.getElementById('phase-info').textContent =
+                    `Block ${S.totalBlocks + 1} · ${COND_META[S.currentCond].modal} [${S.currentMode}]`;
+                dots.forEach((dot, i) => {
+                    dot.className = 'dot';
+                    if (i < S.blockCounter) dot.classList.add('done');
+                    if (i === S.blockCounter) dot.classList.add('act');
+                });
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════
+        // ADAPTIVE BLOCKLOGIK (Bedingung D)
+        // ═══════════════════════════════════════════════════════
+        function calcScores() {
+            let me = 1, ml = 1, mx = 1;
+            S.currentVocab.forEach(v => {
+                const d = S.wordData[v.tgt];
+                if (d.errors > me) me = d.errors;
+                if (d.lastLatency > ml) ml = d.lastLatency;
+                if (d.exposures > mx) mx = d.exposures;
+            });
+            S.currentVocab.forEach(v => {
+                const d = S.wordData[v.tgt];
+                d.score = (0.5 * d.errors / me) + (0.3 * d.lastLatency / ml) + (0.2 * d.exposures / mx);
+            });
+            S.currentVocab.sort((a, b) => S.wordData[b.tgt].score - S.wordData[a.tgt].score);
+        }
+
+        function refillBlock() {
+            S.totalBlocks++;
+            S.blockCounter = 0; S.blockErrors = 0; S.blockLatencies = [];
+            const last = S.lastWord;
+
+            // CIE-Adaptivität ist in ALLEN Bedingungen das feste Kernelement:
+            calcScores();
+            let pool = S.currentVocab.filter(v => v.tgt !== last);
+            if (pool.length < 5) pool = [...S.currentVocab];
+            let block;
+            if (S.currentMode === 'SCAFFOLDING') block = shuffle(pool.slice(-5).reverse());
+            else if (S.currentMode === 'INTENSIVE MODE') block = shuffle(pool.slice(0, 5));
+            else block = shuffle([...pool.slice(0, 3), ...pool.slice(-2)]);
+            S.queue = block;
+        }
+
+        function evaluateBlock() {
+            // Block-Auswertung und Hysterese-Phasenwechsel in ALLEN Bedingungen (A, B, C, D)
+            const blockLogs = S.logs.filter(l => l.logType === 'EVENT' && l.block === S.totalBlocks);
+            const words = blockLogs.map(l => l.word);
+            const normErr = S.blockErrors / 5;
+            let sumAbw = 0;
+            words.forEach((w, i) => {
+                const d = S.wordData[w];
+                const abw = (S.blockLatencies[i] - d.baseline) / d.baseline;
+                sumAbw += Math.max(0, Math.min(abw, 1));
+            });
+            let maxExp = 1;
+            S.currentVocab.forEach(v => { if (S.wordData[v.tgt].exposures > maxExp) maxExp = S.wordData[v.tgt].exposures; });
+            const normExp = (words.reduce((s, w) => s + S.wordData[w].exposures, 0) / 5) / maxExp;
+            const score = (0.5 * normErr) + (0.3 * sumAbw / 5) + (0.2 * normExp);
+            S.lastBlockScore = score;
+
+            // Speichere den Block-Score für Runden 1–3 zur Berechnung des Durchschnitts:
+            if (S.conditionBlockScores[S.currentCond]) {
+                S.conditionBlockScores[S.currentCond].push(score);
+            }
+
+            // Hysterese für adaptiven Phasenübergang
+            if (S.currentMode === 'SCAFFOLDING') {
+                if (score < 0.60) S.currentMode = 'STANDARD FLOW';
+            } else if (S.currentMode === 'STANDARD FLOW') {
+                if (score > 0.65) S.currentMode = 'SCAFFOLDING';
+                else if (score < 0.35) S.currentMode = 'INTENSIVE MODE';
+            } else if (S.currentMode === 'INTENSIVE MODE') {
+                if (score > 0.45) S.currentMode = 'STANDARD FLOW';
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════
+        // NASA-TLX & BEDINGUNGS-ZUFRIEDENHEIT (Hypothese 2 & 3)
+        // ═══════════════════════════════════════════════════════
+        function endTraining() {
+            clearInterval(S.timerIv); S.timerIv = null;
+            if (S.scaffoldTimeout) { clearTimeout(S.scaffoldTimeout); S.scaffoldTimeout = null; }
+            stopMemorizeClock();
+            const tgt = document.getElementById('word-tgt-reveal');
+            if (tgt) { tgt.textContent = ''; tgt.style.opacity = '0'; }
+            if (window.speechSynthesis) speechSynthesis.cancel();
+            buildNASA();
+            show('s-nasa');
+            avi('Bitte Beanspruchung und Zufriedenheit für diesen Durchgang bewerten.');
+        }
+
+        function buildNASA() {
+            const wrap = document.getElementById('nasa-items');
+            wrap.innerHTML = '';
+
+            const introDiv = document.createElement('div');
+            introDiv.style.marginBottom = '0.9rem';
+            introDiv.style.fontSize = '0.95rem';
+            introDiv.style.color = '#c7d2fe';
+            introDiv.innerHTML = `Bewertung für <strong>Durchgang ${S.currentBlockIndex + 1}</strong> von 3:`;
+            wrap.appendChild(introDiv);
+
+            // 1. KIM Items (3 Items nach Deci & Ryan IMI mit 5-stufiger Likert-Skala)
+            S.currentKimTemp = { interest_1: 3, interest_2: 3, interest_3: 3 };
+
+            KIM_ITEMS.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'q-item';
+                div.style.marginBottom = '1.3rem';
+                div.innerHTML = `
+                    <div class="q-header" style="margin-bottom:0.6rem;">
+                        <label style="font-size:1.02rem;font-weight:500;color:#f8fafc;">${item.text}</label>
+                    </div>
+                    <div class="likert-grid" style="display:grid;grid-template-columns:repeat(5, 1fr);gap:0.4rem;margin-top:0.4rem;">
+                        ${[1, 2, 3, 4, 5].map(v => `
+                            <button type="button" class="lk-btn ${v === 3 ? 'sel' : ''}" data-id="${item.id}" data-v="${v}" style="display:flex;flex-direction:column;align-items:center;padding:0.65rem 0.2rem;min-height:70px;justify-content:center;">
+                                <span style="font-size:1.15rem;font-weight:700;margin-bottom:0.25rem;">${v}</span>
+                                <span style="font-size:0.68rem;line-height:1.2;opacity:0.9;text-align:center;">${LIKERT_5_LABELS[v]}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+                wrap.appendChild(div);
+            });
+
+            wrap.querySelectorAll('.lk-btn').forEach(btn => {
+                btn.onclick = () => {
+                    const id = btn.dataset.id;
+                    const val = parseInt(btn.dataset.v, 10);
+                    S.currentKimTemp[id] = val;
+                    wrap.querySelectorAll(`.lk-btn[data-id="${id}"]`).forEach(b => b.classList.remove('sel'));
+                    btn.classList.add('sel');
+                };
+            });
+
+            // 2. Subskala: Bedingungs-Zufriedenheit (0–100%)
+            const satDiv = document.createElement('div');
+            satDiv.className = 'q-item';
+            satDiv.style.borderColor = 'rgba(99, 102, 241, 0.4)';
+            satDiv.style.background = 'rgba(99, 102, 241, 0.08)';
+            satDiv.style.marginTop = '1.2rem';
+            satDiv.innerHTML = `
+                <div class="q-header" style="margin-bottom:0.4rem;">
+                    <label style="color:#a5b4fc;font-size:0.98rem;font-weight:600;">Subjektive Zufriedenheit mit dieser Methode:</label>
+                    <span class="range-badge" id="cond-satisfaction-v" style="background:rgba(99,102,241,0.35);color:#fff;font-weight:700;">50%</span>
+                </div>
+                <div class="q-desc" style="font-size:0.85rem;color:var(--muted);margin-bottom:0.7rem;">Wie zufrieden warst Du insgesamt mit der Art und Weise, wie die Vokabeln in diesem Durchgang dargeboten wurden?</div>
+                <input type="range" id="cond-satisfaction" min="0" max="100" value="50" style="width:100%;">
+                <div class="range-ends" style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--muted);margin-top:0.3rem;">
+                    <span>0% (Sehr unzufrieden)</span>
+                    <span>50%</span>
+                    <span>100% (Sehr zufrieden)</span>
+                </div>
+            `;
+            wrap.appendChild(satDiv);
+
+            const sl = satDiv.querySelector('input[type=range]');
+            const slV = satDiv.querySelector('#cond-satisfaction-v');
+            sl.oninput = () => { slV.textContent = sl.value + '%'; };
+        }
+
+        function submitNASA() {
+            const kt = S.currentKimTemp || { interest_1: 3, interest_2: 3, interest_3: 3 };
+            const interest = parseFloat(((kt.interest_1 + kt.interest_2 + kt.interest_3) / 3).toFixed(2));
+            const satEl = document.getElementById('cond-satisfaction');
+            const satVal = satEl ? parseInt(satEl.value, 10) : 50;
+
+            S.kimResults[S.currentCond] = {
+                interest_1: kt.interest_1,
+                interest_2: kt.interest_2,
+                interest_3: kt.interest_3,
+                interest,
+                competence: interest,
+                pressure: 1,
+                satisfaction: satVal
+            };
+            S.conditionSatisfaction[S.currentCond] = satVal;
+
+            logRow('KIM_EVALUATION', S.currentCond, '', '', null, 0, 0, 0);
+
+            startNextBlock();
+        }
+
+        // ═══════════════════════════════════════════════════════
+        // SMZF & METHODEN-RANKING (Platz 1, 2, 3)
+        // ═══════════════════════════════════════════════════════
+        function startSMZF() {
+            const wrap = document.getElementById('smzf-items');
+            wrap.innerHTML = '';
+            S.smzfAnswers = {};
+
+            // Likert Items
+            SMZF_LIKERT.forEach(item => {
+                S.smzfAnswers[item.id] = 3;
+                const div = document.createElement('div');
+                div.className = 'q-item';
+                div.innerHTML = `
+                    <label>${item.text}</label>
+                    <div class="likert-row" style="margin-top:0.4rem;">
+                        ${[1, 2, 3, 4, 5].map(v => `<button type="button" class="lk-btn ${v === 3 ? 'sel' : ''}" data-id="${item.id}" data-v="${v}">${v}</button>`).join('')}
+                    </div>
+                    <div class="lk-ends"><span>Stimme gar nicht zu (1)</span><span>Stimme voll zu (5)</span></div>
+                `;
+                wrap.appendChild(div);
+            });
+
+            wrap.querySelectorAll('.lk-btn').forEach(btn => {
+                btn.onclick = () => {
+                    const id = btn.dataset.id;
+                    S.smzfAnswers[id] = parseInt(btn.dataset.v, 10);
+                    wrap.querySelectorAll(`.lk-btn[data-id="${id}"]`).forEach(b => b.classList.remove('sel'));
+                    btn.classList.add('sel');
+                };
+            });
+
+            // Hypothese 3: Welcher Möglichkeit gibst du welchen Platz?
+            S.methodRanks = { A: null, B: null, C: null };
+
+            const rankDiv = document.createElement('div');
+            rankDiv.className = 'q-item';
+            rankDiv.style.borderColor = 'rgba(99, 102, 241, 0.4)';
+            rankDiv.style.background = 'rgba(99, 102, 241, 0.08)';
+            rankDiv.innerHTML = `
+                <label style="color:#a5b4fc;font-size:1.05rem;font-weight:600;margin-bottom:0.25rem;">Welchen Platz gibst Du welcher Lernmethode?</label>
+                <div class="q-desc" style="margin-bottom:1rem;">Gib für jede der 3 Möglichkeiten an, welchen Platz (1., 2. oder 3. Platz) Du ihr vergibst:</div>
+                
+                <div style="display:flex;flex-direction:column;gap:0.85rem;" id="ranking-cards">
+                    ${['A', 'B', 'C'].map(c => `
+                        <div class="method-rank-card" data-cond="${c}" style="background:rgba(255,255,255,0.03);padding:0.85rem 1rem;border-radius:14px;border:1px solid rgba(255,255,255,0.08);">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.55rem;">
+                                <div>
+                                    <strong style="font-size:1rem;color:#f8fafc;">${COND_META[c].icon} ${COND_META[c].modal}</strong>
+                                    <div style="font-size:0.75rem;color:var(--muted);">${COND_META[c].label}</div>
+                                </div>
+                                <span class="rank-badge" id="badge-${c}" style="font-size:0.8rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:8px;background:rgba(255,255,255,0.06);color:var(--muted);">Noch offen</span>
+                            </div>
+                            <div class="likert-row">
+                                <button type="button" class="lk-btn rank-btn" data-cond="${c}" data-rank="1">🥇 1. Platz</button>
+                                <button type="button" class="lk-btn rank-btn" data-cond="${c}" data-rank="2">🥈 2. Platz</button>
+                                <button type="button" class="lk-btn rank-btn" data-cond="${c}" data-rank="3">🥉 3. Platz</button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            wrap.appendChild(rankDiv);
+
+            function updateRankUI() {
+                const colors = {
+                    1: { bg: 'rgba(245, 158, 11, 0.25)', border: 'rgba(245, 158, 11, 0.6)', text: '#fbbf24', label: '🥇 1. Platz' },
+                    2: { bg: 'rgba(203, 213, 225, 0.25)', border: 'rgba(203, 213, 225, 0.6)', text: '#cbd5e1', label: '🥈 2. Platz' },
+                    3: { bg: 'rgba(217, 119, 6, 0.25)', border: 'rgba(217, 119, 6, 0.6)', text: '#f59e0b', label: '🥉 3. Platz' }
+                };
+
+                ['A', 'B', 'C'].forEach(c => {
+                    const r = S.methodRanks[c];
+                    const badge = document.getElementById(`badge-${c}`);
+                    if (r) {
+                        badge.textContent = colors[r].label;
+                        badge.style.background = colors[r].bg;
+                        badge.style.color = colors[r].text;
+                        badge.style.border = `1px solid ${colors[r].border}`;
+                    } else {
+                        badge.textContent = 'Noch offen';
+                        badge.style.background = 'rgba(255,255,255,0.06)';
+                        badge.style.color = 'var(--muted)';
+                        badge.style.border = 'none';
+                    }
+
+                    wrap.querySelectorAll(`.rank-btn[data-cond="${c}"]`).forEach(btn => {
+                        if (parseInt(btn.dataset.rank, 10) === r) {
+                            btn.classList.add('sel');
+                        } else {
+                            btn.classList.remove('sel');
+                        }
+                    });
+                });
+            }
+
+            wrap.querySelectorAll('.rank-btn').forEach(btn => {
+                btn.onclick = () => {
+                    const cond = btn.dataset.cond;
+                    const rank = parseInt(btn.dataset.rank, 10);
+
+                    // Falls eine andere Bedingung diesen Rang schon hatte, freigeben (keine Doppelbelegung)
+                    ['A', 'B', 'C'].forEach(other => {
+                        if (other !== cond && S.methodRanks[other] === rank) {
+                            S.methodRanks[other] = null;
+                        }
+                    });
+
+                    S.methodRanks[cond] = rank;
+                    updateRankUI();
+                };
+            });
+
+            show('s-smzf');
+            avi('Bitte Abschlussfragebogen und Dein Methoden-Ranking ausfüllen.');
+        }
+
+        function submitSMZF() {
+            const ranks = S.methodRanks || {};
+            if (!ranks.A || !ranks.B || !ranks.C) {
+                alert('Bitte vergib für jede der 3 Möglichkeiten einen Platz (1., 2. und 3. Platz)!');
+                return;
+            }
+
+            // Ermittle welcher Buchstabe welchen Platz hat
+            let r1 = '', r2 = '', r3 = '';
+            Object.entries(ranks).forEach(([cond, r]) => {
+                if (r === 1) r1 = cond;
+                if (r === 2) r2 = cond;
+                if (r === 3) r3 = cond;
+            });
+
+            S.ranking = { rank1: r1, rank2: r2, rank3: r3 };
+            S.preferredMedium = r1; // Platz 1 ist der Favorit
+
+            logRow('SMZF_AND_RANKING', 'ALL', '', '', null, 0, 0, 0);
+
+            // Unmittelbarer Abschlusstest
+            startImmediateTest();
+        }
+
+        // ═══════════════════════════════════════════════════════
+        // UNMITTELBARER TEST (Tag 1) & 48h POST-TEST (Tag 2)
+        // ═══════════════════════════════════════════════════════
+        function startImmediateTest() {
+            document.getElementById('ft-header-title').textContent = 'Unmittelbarer Abschlusstest – Alle 30 Vokabeln';
+            S.ftQueue = shuffle([...S.allWords]);
+            S.ftAnswers = [];
+            S.ftIndex = 0;
+            showInstruction(
+                "Unmittelbarer Vokabeltest",
+                "Nun werden Dir alle 30 gelernten Vokabeln abgefragt. Bitte gib die englische Übersetzung ein. Es gibt kein Korrektur-Feedback.",
+                () => { show('s-final'); setupFinalInput(); nextFT(); }
+            );
+            prog(90);
+        }
+
+        function startPosttest() {
+            document.getElementById('ft-header-title').textContent = 'Post-Test (nach 48 Stunden) – Alle 30 Vokabeln';
+            S.ftQueue = shuffle([...S.allWords]);
+            S.ftAnswers = [];
+            S.ftIndex = 0;
+            show('s-final');
+            setupFinalInput();
+            nextFT();
+            prog(50);
+        }
+
+        function setupFinalInput() {
+            const inp = document.getElementById('ft-input');
+            inp.value = '';
+            inp.onkeypress = e => { if (e.key === 'Enter' && !inp.disabled) checkFT(); };
+        }
+
+        function nextFT() {
+            if (S.ftIndex >= S.ftQueue.length) { showResults(); return; }
+            const word = S.ftQueue[S.ftIndex];
+            document.getElementById('ft-word').textContent = word.src;
+            document.getElementById('ft-count').textContent = `Vokabel ${S.ftIndex + 1} von ${S.ftQueue.length}`;
+            document.getElementById('ft-feedback').textContent = '';
+            document.getElementById('ft-input').value = '';
+            document.getElementById('ft-input').disabled = false;
+            document.getElementById('ft-input').focus();
+            S.wordStartTime = Date.now();
+            avi(`Test: ${S.ftIndex + 1} / ${S.ftQueue.length}`);
+        }
+
+        function checkFT() {
+            const inp = document.getElementById('ft-input');
+            inp.disabled = true;
+            const input = inp.value.trim().toLowerCase();
+            const target = S.ftQueue[S.ftIndex].tgt.toLowerCase();
+            const dist = lev(input, target);
+            const dur = (Date.now() - S.wordStartTime) / 1000;
+            const correct = (dist === 0);
+            const almost = (dist <= 2 && dist > 0);
+
+            S.ftAnswers.push({ word: target, src: S.ftQueue[S.ftIndex].src, input, correct, almost, dist, dur });
+            const logType = (S.sessionType === 'posttest') ? 'POSTTEST_48H' : 'IMMEDIATE_TEST';
+            logRow(logType, 'ALL', target, '', correct, dur, 0, dist);
+
+            const fb = document.getElementById('ft-feedback');
+            if (correct) { fb.textContent = '✓'; fb.style.color = 'var(--success)'; }
+            else if (almost) { fb.textContent = '≈'; fb.style.color = 'var(--warning)'; }
+            else { fb.textContent = '✗'; fb.style.color = 'var(--error)'; }
+
+            S.ftIndex++;
+            setTimeout(nextFT, 800);
+        }
+
+        // ═══════════════════════════════════════════════════════
+        // ERGEBNIS-SCREEN & EXPORT
+        // ═══════════════════════════════════════════════════════
+        function showResults() {
+            prog(100);
+            const totalOk = S.ftAnswers.filter(a => a.correct).length;
+            const totalAlmost = S.ftAnswers.filter(a => a.almost).length;
+            const totalWrong = S.ftAnswers.filter(a => !a.correct && !a.almost).length;
+            const acc = Math.round((totalOk / S.ftQueue.length) * 100);
+
+            document.getElementById('end-stats').innerHTML = `
+    <strong>Teilnehmer-ID:</strong> ${S.userId}<br>
+    <strong>Block-Reihenfolge:</strong> ${S.blockOrder.join(' → ')} (Listen: ${S.listOrder ? S.listOrder.join(' → ') : '—'})<br>
+    <br>
+    ${S.methodRanks?.A ? `
+      <strong>Dein persönliches Methoden-Ranking:</strong><br>
+      🖼️ Text + Bild (Bedingung A): <strong>Platz ${S.methodRanks.A}</strong><br>
+      🔊 Text + Audio (Bedingung B): <strong>Platz ${S.methodRanks.B}</strong><br>
+      🖼️🔊 Text + Bild + Audio (Bedingung C): <strong>Platz ${S.methodRanks.C}</strong><br>
+      <br>
+    ` : ''}
+    <strong>Unmittelbarer Test (30 Vokabeln):</strong><br>
+    ✅ Richtig: ${totalOk} · ≈ Fast richtig: ${totalAlmost} · ❌ Falsch: ${totalWrong}<br>
+    <strong>Genauigkeit / Trefferquote:</strong> ${acc}%<br>
+    ${Object.keys(S.kimResults).length ? `
+      <br><strong>Lernmotivation &amp; Kompetenzerleben (KIM):</strong><br>
+      ${Object.entries(S.kimResults).map(([k, v]) => `Bed. ${k} (${COND_META[k]?.modal}): Interesse/Vergnügen <strong>${v.interest}</strong> / 5.0 · Zufriedenheit <strong>${v.satisfaction}%</strong>`).join('<br>')}
+    ` : ''}
+  `;
+
+            show('s-end');
+            avi('Sitzung erfolgreich beendet!');
+            syncDataToCloud();
+        }
+
+        // ═══════════════════════════════════════════════════════
+        // CLOUD-DATENSYNCHRONISATION & LOGGING
+        // ═══════════════════════════════════════════════════════
+        // Trage hier deine Google Apps Script Web-App URL ein:
+        const CLOUD_SYNC_URL = "https://script.google.com/macros/s/AKfycby5_r4CVfJXfcBQm1IDqbkxW5ZJez4kLEszKnf2WT7Ezf4YpfHYO62iT5OA9D1U1CZU/exec";
+
+        function getPosttestUrl() {
+            const loc = window.location;
+            let path = loc.pathname;
+            if (path.endsWith('index.html')) path = path.replace(/index.html$/, 'posttest.html');
+            else path = path.replace(/\/?$/, '/posttest.html');
+            return `${loc.origin}${path}?vp=${encodeURIComponent(S.userId)}`;
+        }
+
+        function copyPosttestLink() {
+            const url = getPosttestUrl();
+            navigator.clipboard.writeText(url).then(() => {
+                alert('✓ Dein persönlicher Posttest-Link wurde kopiert!\n\n' + url);
+            }).catch(() => {
+                prompt('Kopiere diesen Link für Deinen Posttest in 48 Stunden:', url);
+            });
+        }
+
+        function sharePosttestWhatsApp() {
+            const url = getPosttestUrl();
+            const dueDate = new Date(Date.now() + 48 * 60 * 60 * 1000);
+            const dueStr = dueDate.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+            const text = `Mein 48h-Vokabeltest für die Studie (fällig am ${dueStr}): ${url}`;
+            window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+        }
+
+        async function syncDataToCloud() {
+            try {
+                const dueDate = new Date(Date.now() + 48 * 60 * 60 * 1000);
+                const options = { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' };
+                const dueEl = document.getElementById('posttest-due-date');
+                if (dueEl) dueEl.textContent = dueDate.toLocaleDateString('de-DE', options) + ' Uhr';
+            } catch (e) { }
+
+            const statusEl = document.getElementById('cloud-sync-status');
+            const iconEl = document.getElementById('cloud-sync-icon');
+            const textEl = document.getElementById('cloud-sync-text');
+            if (!statusEl) return;
+
+            if (!CLOUD_SYNC_URL) {
+                iconEl.textContent = '💾';
+                textEl.innerHTML = 'Lokal gespeichert. Klicke unten auf <strong>CSV herunterladen</strong>.';
+                statusEl.style.background = 'rgba(255,255,255,0.05)';
+                statusEl.style.borderColor = 'var(--border)';
+                setTimeout(exportCSV, 1000);
+                return;
+            }
+
+            iconEl.textContent = '⏳';
+            textEl.textContent = 'Übertrage Studiendaten in die Datenbank...';
+
+            try {
+                await fetch(CLOUD_SYNC_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(S.logs)
+                });
+                iconEl.textContent = '✅';
+                textEl.innerHTML = '<strong>Perfekt!</strong> Deine Studiendaten wurden erfolgreich automatisch übermittelt. Vielen Dank!';
+                statusEl.style.background = 'rgba(16, 185, 129, 0.15)';
+                statusEl.style.borderColor = 'rgba(16, 185, 129, 0.4)';
+                statusEl.style.color = '#34d399';
+            } catch (err) {
+                console.error('Cloud Sync Error:', err);
+                iconEl.textContent = '⚠️';
+                textEl.innerHTML = 'Automatischer Upload fehlgeschlagen. Bitte klicke unten auf <strong>CSV herunterladen</strong>.';
+                statusEl.style.background = 'rgba(239, 68, 68, 0.15)';
+                statusEl.style.borderColor = 'rgba(239, 68, 68, 0.4)';
+                statusEl.style.color = '#f87171';
+            }
+        }
+
+        function copyDataClipboard() {
+            if (!S.logs.length) { alert('Keine Daten vorhanden.'); return; }
+            const delimiter = ';';
+            const headers = Object.keys(S.logs[0]).join(delimiter);
+            const rows = S.logs.map(l => Object.values(l).map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(delimiter)).join('\r\n');
+            const fullCSV = headers + '\r\n' + rows;
+            navigator.clipboard.writeText(fullCSV).then(() => {
+                alert('✓ Studiendaten erfolgreich in die Zwischenablage kopiert (Semikolon-getrennt für Excel)!');
+            }).catch(() => {
+                alert('Bitte nutze den Button "CSV herunterladen".');
+            });
+        }
+        // ═══════════════════════════════════════════════════════
+        function logRow(type, cond, word, mode, success, dur, score, dist) {
+            const kim = S.kimResults[cond] || {};
+            const condSat = S.conditionSatisfaction[cond] !== undefined ? S.conditionSatisfaction[cond] : '';
+            S.logs.push({
+                timestamp: new Date().toISOString(),
+                userId: S.userId,
+                sessionType: S.sessionType,
+                blockOrder: S.blockOrder.join('-'),
+                latin_group: S.assignedGroupId || '',
+                condition: cond,
+                list: S.currentListNum || '',
+                logType: type,
+                block: S.totalBlocks,
+                word,
+                success: success === null ? '' : success,
+                latency_ms: dur ? Math.round(dur * 1000) : '',
+                mode,
+                score: score ? (+score).toFixed(4) : '',
+                eval_score: (S.lastBlockScore || 0).toFixed(4),
+                distance: dist !== undefined ? dist : '',
+                kim_interest_1: kim.interest_1 !== undefined ? kim.interest_1 : '',
+                kim_interest_2: kim.interest_2 !== undefined ? kim.interest_2 : '',
+                kim_interest_3: kim.interest_3 !== undefined ? kim.interest_3 : '',
+                kim_interest_mean: kim.interest !== undefined ? kim.interest : '',
+                condition_satisfaction: condSat,
+                rank_method_A: S.methodRanks?.A || '',
+                rank_method_B: S.methodRanks?.B || '',
+                rank_method_C: S.methodRanks?.C || '',
+                ranking_platz_1: S.ranking?.rank1 || '',
+                ranking_platz_2: S.ranking?.rank2 || '',
+                ranking_platz_3: S.ranking?.rank3 || '',
+                preferred_medium: S.preferredMedium || '',
+                smzf_eff: S.smzfAnswers.smzf_eff || '',
+                smzf_sat: S.smzfAnswers.smzf_sat || '',
+                smzf_mot: S.smzfAnswers.smzf_mot || '',
+                smzf_con: S.smzfAnswers.smzf_con || '',
+            });
+        }
+
+        function logBlockSummary() {
+            calcScores();
+            S.currentVocab.forEach(v => {
+                const d = S.wordData[v.tgt];
+                logRow('BLOCK_SUMMARY', S.currentCond, v.tgt, S.currentMode, null, 0, d.score, 0);
+            });
+        }
+
+        function exportCSV() {
+            if (!S.logs.length) { alert('Keine Daten vorhanden.'); return; }
+            const delimiter = ';';
+            const headers = Object.keys(S.logs[0]).join(delimiter);
+            const rows = S.logs.map(l => Object.values(l).map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(delimiter)).join('\r\n');
+            const blob = new Blob(['\uFEFF' + headers + '\r\n' + rows], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `cie_study_${S.userId}.csv`;
+            link.click();
+        }
+
+        // ═══════════════════════════════════════════════════════
+        // DEMO- & ÜBUNGSSTEUERUNG (Für den Termin mit dem Professor)
+        // ═══════════════════════════════════════════════════════
+        function demoSkipStep() {
+            const activeScreen = document.querySelector('.screen.active');
+            if (!activeScreen) return;
+            const id = activeScreen.id;
+
+            // 1. Willkommens-Bildschirm
+            if (id === 's-welcome') {
+                show('s-setup');
+                avi('Übersprungen: Weiter zum Setup.');
+            }
+            // 2. Setup-Bildschirm
+            else if (id === 's-setup') {
+                if (!document.getElementById('inp-id').value.trim()) {
+                    document.getElementById('inp-id').value = 'PROBE_VP';
+                }
+                startSession();
+                avi('Übersprungen: Sitzung mit Test-ID gestartet.');
+            }
+            // 3. Instruktions-Bildschirme
+            else if (id === 's-instr') {
+                const btn = document.getElementById('btn-instr-ok');
+                if (btn) btn.click();
+                avi('Übersprungen: Instruktion bestätigt.');
+            }
+            // 4. Vorbereitungs-Intro (vor Kalibrierung)
+            else if (id === 's-calib-intro') {
+                startCalibration();
+                avi('Übersprungen: Vorbereitung beendet → Kalibrierung.');
+            }
+            // 5. Trainings-Intro (10 Minuten)
+            else if (id === 's-block-intro') {
+                startTraining();
+                avi('Übersprungen: Trainings-Intro bestätigt → Training.');
+            }
+            // 6. Training / Kalibrierung
+            else if (id === 's-training') {
+                // Laufende Einpräge-Phase abbrechen
+                stopMemorizeClock();
+                document.getElementById('word-tgt-reveal').textContent = '';
+                if (S.trainingPhase === 'calibration') {
+                    // Kalibrierung beenden -> direkt zur Trainings-Einführung
+                    S.queue = [];
+                    showBlockTrainingIntro();
+                    avi('Übersprungen: Kalibrierung beendet → Trainings-Einführung.');
+                } else {
+                    // 10-Minuten-Training sofort beenden -> direkt zum Fragebogen
+                    endTraining();
+                    avi('Übersprungen: Training beendet → Fragebogen.');
+                }
+            }
+            // 6. KIM Fragebogen (Motivation)
+            else if (id === 's-nasa') {
+                submitNASA();
+                avi('Übersprungen: KIM-Lernmotivation gespeichert → Nächster Schritt.');
+            }
+            // 7. SMZF & Ranking Fragebogen
+            else if (id === 's-smzf') {
+                if (!S.methodRanks || !S.methodRanks.A) {
+                    S.methodRanks = { A: 1, B: 2, C: 3 };
+                }
+                submitSMZF();
+                avi('Übersprungen: Ranking & Fragebogen abgeschlossen → Vokabeltest.');
+            }
+            // 8. 30er Vokabeltest (Unmittelbar oder 48h Post-Test)
+            else if (id === 's-final') {
+                // Restliche Vokabeln blitzschnell simulieren
+                while (S.ftIndex < S.ftQueue.length) {
+                    const word = S.ftQueue[S.ftIndex];
+                    const isOk = (S.ftIndex % 4 !== 0); // ca. 75% korrekt für realistische Demo-Daten
+                    S.ftAnswers.push({
+                        word: word.tgt,
+                        src: word.src,
+                        input: isOk ? word.tgt : 'demo_fehler',
+                        correct: isOk,
+                        almost: false,
+                        dist: isOk ? 0 : 3,
+                        dur: 1.15
+                    });
+                    const logType = 'IMMEDIATE_TEST';
+                    logRow(logType, 'ALL', word.tgt, '', isOk, 1.15, 0, isOk ? 0 : 3);
+                    S.ftIndex++;
+                }
+                showResults();
+                avi('Übersprungen: Test abgeschlossen → Gesamtergebnis.');
+            }
+            // 9. Ergebnis-Screen
+            else if (id === 's-end') {
+                exportCSV();
+                avi('CSV-Download ausgelöst.');
+            }
+        }
+
+        // Global Answer Event Listeners
+        document.getElementById('ans-input').addEventListener('keypress', e => {
+            if (e.key === 'Enter' && !document.getElementById('ans-input').disabled) {
+                if (S.scaffoldTimeout) clearTimeout(S.scaffoldTimeout);
+                checkAnswer();
+            }
+        });
+        document.getElementById('ans-input').addEventListener('input', () => {
+            // Latenz: beim allerersten getippten Zeichen starten
+            if (S.wordStartTime === null && document.getElementById('ans-input').value.length > 0) {
+                S.wordStartTime = Date.now();
+            }
+            // In der Vorbereitung / Kalibrierung: Zielwort beim ersten getippten Buchstaben ausblenden
+            if (S.trainingPhase === 'calibration') {
+                const tgtEl = document.getElementById('word-tgt-reveal');
+                if (tgtEl && tgtEl.style.opacity !== '0') {
+                    tgtEl.style.opacity = '0';
+                    setTimeout(() => { tgtEl.textContent = ''; }, 200);
+                }
+            }
+        });
+
+    </script>
+</body>
+
+</html>

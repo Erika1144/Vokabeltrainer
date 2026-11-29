@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vokabeltest – Verzögerter Post-Test</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --success: #10b981;
+      --error: #ef4444;
+      --warning: #f59e0b;
+      --border: rgba(255, 255, 255, 0.09);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    #app {
+      width: 95%;
+      max-width: 680px;
+      height: 86vh;
+      background: var(--card);
+      border-radius: 26px;
+      box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    header {
+      padding: 0.9rem 1.8rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.45);
+      flex-shrink: 0;
+    }
+
+    .logo {
+      font-weight: 700;
+      font-size: 1.2rem;
+    }
+
+    .logo span {
+      background: linear-gradient(90deg, #818cf8, #c084fc);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    #hdr-info {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .btn-skip {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fbbf24;
+      padding: 0.35rem 0.8rem;
+      border-radius: 9px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    #prog-wrap {
+      height: 3px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    #prog-bar {
+      height: 3px;
+      background: linear-gradient(90deg, #6366f1, #c084fc);
+      width: 0%;
+      transition: width 0.3s;
+    }
+
+    main {
+      flex: 1;
+      padding: 1.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      width: 100%;
+      max-width: 620px;
+      gap: 1rem;
+      margin: auto auto;
+    }
+
+    .screen.active {
+      display: flex;
+      animation: slideUp 0.3s ease;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    input[type=text] {
+      width: 100%;
+      padding: 0.95rem 1.2rem;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: white;
+      font-size: 1.1rem;
+      outline: none;
+      transition: 0.25s;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    input[type=text]:focus {
+      border-color: var(--primary);
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .btn {
+      padding: 0.9rem 1.8rem;
+      border-radius: 13px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      font-family: 'Outfit', sans-serif;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-p {
+      background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+      color: #fff;
+      width: 100%;
+    }
+
+    .btn-p:hover {
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      padding: 2rem 1.8rem;
+      border-radius: 20px;
+      width: 100%;
+    }
+
+    .info-card {
+      background: var(--card);
+      border-radius: 22px;
+      padding: 2rem;
+      max-width: 580px;
+      width: 95%;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      text-align: left;
+    }
+
+    .avi {
+      font-size: 2.4rem;
+      background: #0f172a;
+      width: 58px;
+      height: 58px;
+      border-radius: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.8rem;
+    }
+
+    .ft-word {
+      font-size: 2.6rem;
+      font-weight: 300;
+      margin: 0.8rem 0 0.3rem;
+    }
+
+    .ft-count {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    #ft-feedback {
+      height: 1.4rem;
+      margin-top: 0.5rem;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="app">
+    <header>
+      <div class="logo">CIE <span>Abschlusstest</span></div>
+      <div style="display:flex;align-items:center;gap:0.8rem;">
+        <button class="btn-skip" onclick="demoSkip()" title="Für Präsentationen">⏭️ Überspringen</button>
+        <div id="hdr-info"></div>
+      </div>
+    </header>
+    <div id="prog-wrap">
+      <div id="prog-bar"></div>
+    </div>
+
+    <main>
+      <!-- Start-Screen -->
+      <section id="s-start" class="screen active">
+        <div class="info-card">
+          <div class="avi">📝</div>
+          <h1 style="margin-bottom:0.3rem;">Verzögerter Vokabeltest</h1>
+          <div class="muted" style="margin-bottom:1.5rem;">
+            <p style="margin-bottom:0.7rem;">Herzlich willkommen zum zweiten Teil der Untersuchung!</p>
+            <p style="margin-bottom:0.7rem;">Bitte trage dieselbe Teilnehmer-ID ein, die du vor 48 Stunden bei der
+              Lernsitzung verwendet hast.</p>
+            <p>Dir werden alle 30 Vokabeln einzeln abgefragt. Bitte tippe die englische Übersetzung aus dem Gedächtnis
+              ein.</p>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:1rem;">
+            <input type="text" id="inp-id" placeholder="Deine Teilnehmer-ID (z. B. VP01)...">
+            <button class="btn btn-p" onclick="startTest()">Test starten →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Test-Screen -->
+      <section id="s-test" class="screen">
+        <div class="card">
+          <div class="ft-count" id="ft-count">Vokabel 1 von 30</div>
+          <div class="ft-word" id="ft-word">---</div>
+          <div style="max-width:380px;margin:1rem auto 0;">
+            <input type="text" id="ans-input" placeholder="Wort eingeben..." autocomplete="off"
+              autocorrect="off" autocapitalize="none" spellcheck="false">
+            <div id="ft-feedback"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- End-Screen -->
+      <section id="s-end" class="screen">
+        <div class="info-card" style="text-align:center;">
+          <div class="avi">🎉</div>
+          <h1 style="margin-bottom:0.4rem;">Vielen Dank für's Mitmachen!</h1>
+          <p class="muted" style="margin-bottom:1.2rem;">Du hast die Untersuchung erfolgreich abgeschlossen.</p>
+          <div id="end-stats"
+            style="font-size:0.9rem;color:var(--muted);line-height:1.8;margin-bottom:1.5rem;text-align:left;background:rgba(255,255,255,0.03);padding:1rem;border-radius:12px;">
+          </div>
+          <div id="cloud-sync-status" style="margin-bottom:1.2rem;padding:0.85rem 1.1rem;border-radius:14px;background:rgba(99,102,241,0.15);border:1px solid rgba(99,102,241,0.3);font-size:0.88rem;display:flex;align-items:center;justify-content:center;gap:0.7rem;">
+            <span id="cloud-sync-icon" style="font-size:1.3rem;">☁️</span>
+            <span id="cloud-sync-text">Daten werden automatisch übertragen...</span>
+          </div>
+          <div style="display:flex;gap:0.7rem;justify-content:center;flex-wrap:wrap;">
+            <button class="btn btn-p" onclick="exportCSV()">📥 Ergebnis als CSV herunterladen</button>
+            <button class="btn btn-o" onclick="copyDataClipboard()">📋 In Zwischenablage kopieren</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const VOCAB_ALL = [
+      // Liste 1: Werkzeuge & Instrumente
+      { src: "Schraubenschlüssel", tgt: "wrench", list: 1 }, { src: "Säge", tgt: "saw", list: 1 }, { src: "Reißzwecke", tgt: "thumbtack", list: 1 },
+      { src: "Beil", tgt: "hatchet", list: 1 }, { src: "Leiter", tgt: "ladder", list: 1 }, { src: "Magnet", tgt: "magnet", list: 1 },
+      { src: "Fernrohr", tgt: "telescope", list: 1 }, { src: "Mikroskop", tgt: "microscope", list: 1 }, { src: "Sanduhr", tgt: "hourglass", list: 1 }, { src: "Kompass", tgt: "compass", list: 1 },
+      // Liste 2: Tiere & Natur
+      { src: "Igel", tgt: "hedgehog", list: 2 }, { src: "Dachs", tgt: "badger", list: 2 }, { src: "Biber", tgt: "beaver", list: 2 },
+      { src: "Pfau", tgt: "peacock", list: 2 }, { src: "Schwan", tgt: "swan", list: 2 }, { src: "Papagei", tgt: "parrot", list: 2 },
+      { src: "Flamingo", tgt: "flamingo", list: 2 }, { src: "Marienkäfer", tgt: "ladybug", list: 2 }, { src: "Grille", tgt: "cricket", list: 2 }, { src: "Fledermaus", tgt: "bat", list: 2 },
+      // Liste 3: Haushalt & Alltagsgegenstände
+      { src: "Sicherheitsnadel", tgt: "safetypin", list: 3 }, { src: "Taschenlampe", tgt: "flashlight", list: 3 }, { src: "Mausefalle", tgt: "mousetrap", list: 3 },
+      { src: "Besen", tgt: "broom", list: 3 }, { src: "Vorhängeschloss", tgt: "padlock", list: 3 }, { src: "Kerze", tgt: "candle", list: 3 },
+      { src: "Büroklammer", tgt: "paperclip", list: 3 }, { src: "Spiegel", tgt: "mirror", list: 3 }, { src: "Feuerlöscher", tgt: "fireextinguisher", list: 3 }, { src: "Glocke", tgt: "bell", list: 3 }
+    ];
+
+    let userId = '';
+    let queue = [];
+    let currentIndex = 0;
+    let startTime = null;
+    let answers = [];
+    let logs = [];
+
+    function show(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const el = document.getElementById(id);
+      if (el) el.classList.add('active');
+      const main = document.querySelector('main');
+      if (main) main.scrollTop = 0;
+    }
+    function shuffle(a) {
+      const arr = [...a];
+      for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[arr[i], arr[j]] = [arr[j], arr[i]]; }
+      return arr;
+    }
+    function lev(a, b) {
+      const m = [];
+      for (let i = 0; i <= b.length; i++) m[i] = [i];
+      for (let j = 0; j <= a.length; j++) m[0][j] = j;
+      for (let i = 1; i <= b.length; i++) for (let j = 1; j <= a.length; j++)
+        m[i][j] = b[i - 1] === a[j - 1] ? m[i - 1][j - 1] : Math.min(m[i - 1][j - 1] + 1, m[i][j - 1] + 1, m[i - 1][j] + 1);
+      return m[b.length][a.length];
+    }
+
+    function startTest() {
+      userId = document.getElementById('inp-id').value.trim();
+      if (!userId) { alert('Bitte gib deine Teilnehmer-ID ein!'); return; }
+      document.getElementById('hdr-info').textContent = `ID: ${userId}`;
+      queue = shuffle(VOCAB_ALL);
+      currentIndex = 0;
+      answers = [];
+      logs = [];
+
+      show('s-test');
+      setupInput();
+      nextQuestion();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const vpParam = urlParams.get('vp') || urlParams.get('id') || localStorage.getItem('cie_vp_id');
+        if (vpParam) {
+          const inp = document.getElementById('inp-id');
+          if (inp) {
+            inp.value = vpParam;
+            const mutedPs = document.querySelectorAll('#s-start .muted p');
+            if (mutedPs && mutedPs.length >= 2) {
+              mutedPs[1].innerHTML = `Willkommen zurück, <strong style="color:var(--primary);font-size:1.05rem;">${vpParam}</strong>! Dein persönlicher Code wurde bereits automatisch eingetragen.`;
+            }
+          }
+        }
+      } catch(e) {}
+    });
+
+    function setupInput() {
+      const inp = document.getElementById('ans-input');
+      inp.onkeypress = e => { if (e.key === 'Enter' && !inp.disabled) checkAnswer(); };
+    }
+
+    function nextQuestion() {
+      if (currentIndex >= queue.length) { finishTest(); return; }
+      document.getElementById('prog-bar').style.width = ((currentIndex / queue.length) * 100) + '%';
+      const word = queue[currentIndex];
+      document.getElementById('ft-word').textContent = word.src;
+      document.getElementById('ft-count').textContent = `Vokabel ${currentIndex + 1} von ${queue.length}`;
+      document.getElementById('ft-feedback').textContent = '';
+      const inp = document.getElementById('ans-input');
+      inp.value = '';
+      inp.disabled = false;
+      inp.focus();
+      startTime = Date.now();
+    }
+
+    function checkAnswer() {
+      const inp = document.getElementById('ans-input');
+      inp.disabled = true;
+      const input = inp.value.trim().toLowerCase();
+      const word = queue[currentIndex];
+      const target = word.tgt.toLowerCase();
+      const dur = (Date.now() - startTime) / 1000;
+      const dist = lev(input, target);
+      const correct = (dist === 0);
+      const almost = (dist <= 2 && dist > 0);
+
+      answers.push({ word: target, src: word.src, list: word.list, input, correct, almost, dist, dur });
+
+      logs.push({
+        timestamp: new Date().toISOString(),
+        userId,
+        sessionType: 'posttest_48h',
+        word: target,
+        list: word.list,
+        success: correct,
+        almost: almost,
+        latency_ms: Math.round(dur * 1000),
+        distance: dist,
+      });
+
+      const fb = document.getElementById('ft-feedback');
+      if (correct) { fb.textContent = '✓'; fb.style.color = 'var(--success)'; }
+      else if (almost) { fb.textContent = '≈'; fb.style.color = 'var(--warning)'; }
+      else { fb.textContent = '✗'; fb.style.color = 'var(--error)'; }
+
+      currentIndex++;
+      setTimeout(nextQuestion, 750);
+    }
+
+    function finishTest() {
+      document.getElementById('prog-bar').style.width = '100%';
+      const totalOk = answers.filter(a => a.correct).length;
+      const totalAlmost = answers.filter(a => a.almost).length;
+      const totalWrong = answers.filter(a => !a.correct && !a.almost).length;
+      const acc = Math.round((totalOk / queue.length) * 100);
+
+      document.getElementById('end-stats').innerHTML = `
+    <strong>Teilnehmer-ID:</strong> ${userId}<br>
+    <strong>Getestete Vokabeln:</strong> ${queue.length}<br>
+    <strong>Ergebnis:</strong> ✅ ${totalOk} richtig · ≈ ${totalAlmost} fast richtig · ❌ ${totalWrong} falsch<br>
+    <strong>Langzeit-Retentionsrate:</strong> ${acc}%
+  `;
+      show('s-end');
+      syncDataToCloud();
+    }
+
+    // Trage hier dieselbe Google Apps Script Web-App URL ein:
+    const CLOUD_SYNC_URL = "";
+
+    async function syncDataToCloud() {
+      const statusEl = document.getElementById('cloud-sync-status');
+      const iconEl = document.getElementById('cloud-sync-icon');
+      const textEl = document.getElementById('cloud-sync-text');
+      if (!statusEl) return;
+
+      if (!CLOUD_SYNC_URL) {
+        iconEl.textContent = '💾';
+        textEl.innerHTML = 'Lokal gespeichert. Klicke unten auf <strong>CSV herunterladen</strong>.';
+        statusEl.style.background = 'rgba(255,255,255,0.05)';
+        statusEl.style.borderColor = 'var(--border)';
+        setTimeout(exportCSV, 1000);
+        return;
+      }
+
+      iconEl.textContent = '⏳';
+      textEl.textContent = 'Übertrage Post-Test-Daten in die Datenbank...';
+
+      try {
+        await fetch(CLOUD_SYNC_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(logs)
+        });
+        iconEl.textContent = '✅';
+        textEl.innerHTML = '<strong>Perfekt!</strong> Dein 48h-Post-Test wurde erfolgreich übermittelt. Danke für deine Teilnahme!';
+        statusEl.style.background = 'rgba(16, 185, 129, 0.15)';
+        statusEl.style.borderColor = 'rgba(16, 185, 129, 0.4)';
+        statusEl.style.color = '#34d399';
+      } catch (err) {
+        console.error('Cloud Sync Error:', err);
+        iconEl.textContent = '⚠️';
+        textEl.innerHTML = 'Automatischer Upload fehlgeschlagen. Bitte klicke unten auf <strong>CSV herunterladen</strong>.';
+        statusEl.style.background = 'rgba(239, 68, 68, 0.15)';
+        statusEl.style.borderColor = 'rgba(239, 68, 68, 0.4)';
+        statusEl.style.color = '#f87171';
+      }
+    }
+
+    function copyDataClipboard() {
+      if (!logs.length) { alert('Keine Daten vorhanden.'); return; }
+      const delimiter = ';';
+      const headers = Object.keys(logs[0]).join(delimiter);
+      const rows = logs.map(l => Object.values(l).map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(delimiter)).join('\r\n');
+      const fullCSV = headers + '\r\n' + rows;
+      navigator.clipboard.writeText(fullCSV).then(() => {
+        alert('✓ Post-Test-Daten erfolgreich in die Zwischenablage kopiert (Semikolon-getrennt für Excel)!');
+      }).catch(() => {
+        alert('Bitte nutze den Button "CSV herunterladen".');
+      });
+    }
+
+    function exportCSV() {
+      if (!logs.length) return;
+      const delimiter = ';';
+      const headers = Object.keys(logs[0]).join(delimiter);
+      const rows = logs.map(l => Object.values(l).map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(delimiter)).join('\r\n');
+      const blob = new Blob(['\uFEFF' + headers + '\r\n' + rows], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `cie_posttest_48h_${userId}.csv`;
+      link.click();
+    }
+
+    function demoSkip() {
+      const active = document.querySelector('.screen.active');
+      if (!active) return;
+      if (active.id === 's-start') {
+        if (!document.getElementById('inp-id').value.trim()) {
+          document.getElementById('inp-id').value = 'PROBE_VP';
+        }
+        startTest();
+      } else if (active.id === 's-test') {
+        while (currentIndex < queue.length) {
+          const word = queue[currentIndex];
+          const isOk = (currentIndex % 3 !== 0);
+          answers.push({ word: word.tgt, src: word.src, list: word.list, input: isOk ? word.tgt : 'demo_err', correct: isOk, almost: false, dist: isOk ? 0 : 3, dur: 1.1 });
+          logs.push({
+            timestamp: new Date().toISOString(),
+            userId,
+            sessionType: 'posttest_48h',
+            word: word.tgt,
+            list: word.list,
+            success: isOk,
+            almost: false,
+            latency_ms: 1100,
+            distance: isOk ? 0 : 3,
+          });
+          currentIndex++;
+        }
+        finishTest();
+      }
+    }
+  </script>
+</body>
+
+</html>
