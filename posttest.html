@@ -245,7 +245,6 @@
     <header>
       <div class="logo">CIE <span>Abschlusstest</span></div>
       <div style="display:flex;align-items:center;gap:0.8rem;">
-        <button class="btn-skip" onclick="demoSkip()" title="Für Präsentationen">⏭️ Überspringen</button>
         <div id="hdr-info"></div>
       </div>
     </header>
@@ -279,8 +278,12 @@
           <div class="ft-count" id="ft-count">Vokabel 1 von 30</div>
           <div class="ft-word" id="ft-word">---</div>
           <div style="max-width:380px;margin:1rem auto 0;">
-            <input type="text" id="ans-input" placeholder="Tippe das englische Wort..." autocomplete="off"
-              autocorrect="off" autocapitalize="none" spellcheck="false">
+            <div style="display:flex;gap:0.5rem;align-items:stretch;">
+              <input type="text" id="ans-input" placeholder="Tippe das englische Wort..." autocomplete="off"
+                autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="send" style="flex:1;min-width:0;">
+              <button type="button" class="btn btn-p" onclick="const inp=document.getElementById('ans-input');if(inp&&!inp.disabled)checkAnswer();"
+                style="padding:0 1.15rem;flex-shrink:0;" title="Antwort bestätigen (Enter)">↵</button>
+            </div>
             <div id="ft-feedback"></div>
           </div>
         </div>
@@ -323,6 +326,15 @@
       { src: "Sicherheitsnadel", tgt: "safetypin", list: 3 }, { src: "Taschenlampe", tgt: "flashlight", list: 3 }, { src: "Mausefalle", tgt: "mousetrap", list: 3 },
       { src: "Besen", tgt: "broom", list: 3 }, { src: "Vorhängeschloss", tgt: "padlock", list: 3 }, { src: "Kerze", tgt: "candle", list: 3 },
       { src: "Büroklammer", tgt: "paperclip", list: 3 }, { src: "Spiegel", tgt: "mirror", list: 3 }, { src: "Feuerlöscher", tgt: "fireextinguisher", list: 3 }, { src: "Glocke", tgt: "bell", list: 3 }
+    ];
+
+    const LATIN_SQUARE_GROUPS = [
+      { id: 1, blocks: ['A', 'B', 'C'], lists: [1, 2, 3] },
+      { id: 2, blocks: ['B', 'C', 'A'], lists: [3, 1, 2] },
+      { id: 3, blocks: ['C', 'A', 'B'], lists: [2, 3, 1] },
+      { id: 4, blocks: ['A', 'C', 'B'], lists: [2, 1, 3] },
+      { id: 5, blocks: ['C', 'B', 'A'], lists: [3, 2, 1] },
+      { id: 6, blocks: ['B', 'A', 'C'], lists: [1, 3, 2] }
     ];
 
     let userId = '';
@@ -416,11 +428,20 @@
 
       answers.push({ word: target, src: word.src, list: word.list, input, correct, almost, dist, dur });
 
-      // Trainingsbedingung aus localStorage nachschlagen
+      // Trainingsbedingung aus localStorage oder URL (?g=1..6) nachschlagen
       let trainCond = 'unknown';
       try {
         const condMap = JSON.parse(localStorage.getItem('cie_word_cond_map') || '{}');
-        trainCond = (condMap[target] && condMap[target].condition) ? condMap[target].condition : 'unknown';
+        if (condMap[target] && condMap[target].condition) {
+          trainCond = condMap[target].condition;
+        } else {
+          const gParam = parseInt(new URLSearchParams(window.location.search).get('g') || '0', 10);
+          if (gParam >= 1 && gParam <= 6) {
+            const grp = LATIN_SQUARE_GROUPS[gParam - 1];
+            const idx = grp.lists.indexOf(word.list);
+            if (idx !== -1) trainCond = grp.blocks[idx];
+          }
+        }
       } catch (e) { }
 
       logs.push({
