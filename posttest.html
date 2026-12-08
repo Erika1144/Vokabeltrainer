@@ -281,7 +281,7 @@
             <div style="display:flex;gap:0.5rem;align-items:stretch;">
               <input type="text" id="ans-input" placeholder="Tippe das englische Wort..." autocomplete="off"
                 autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="send" style="flex:1;min-width:0;">
-              <button type="button" class="btn btn-p" onclick="const inp=document.getElementById('ans-input');if(inp&&!inp.disabled)checkAnswer();"
+              <button type="button" class="btn btn-p" onclick="if(!isChecking){checkAnswer();document.getElementById('ans-input').focus();}"
                 style="padding:0 1.15rem;flex-shrink:0;" title="Antwort bestätigen (Enter)">↵</button>
             </div>
             <div id="ft-feedback"></div>
@@ -396,13 +396,21 @@
       } catch (e) { }
     });
 
+    let isChecking = false;
+
     function setupInput() {
       const inp = document.getElementById('ans-input');
-      inp.onkeypress = e => { if (e.key === 'Enter' && !inp.disabled) checkAnswer(); };
+      inp.onkeydown = e => {
+        if (e.key === 'Enter' && !isChecking) {
+          e.preventDefault();
+          checkAnswer();
+        }
+      };
     }
 
     function nextQuestion() {
       if (currentIndex >= queue.length) { finishTest(); return; }
+      isChecking = false;
       document.getElementById('prog-bar').style.width = ((currentIndex / queue.length) * 100) + '%';
       const word = queue[currentIndex];
       document.getElementById('ft-word').textContent = word.src;
@@ -410,14 +418,16 @@
       document.getElementById('ft-feedback').textContent = '';
       const inp = document.getElementById('ans-input');
       inp.value = '';
-      inp.disabled = false;
+      inp.readOnly = false;
       inp.focus();
       startTime = Date.now();
     }
 
     function checkAnswer() {
+      if (isChecking) return;
+      isChecking = true;
       const inp = document.getElementById('ans-input');
-      inp.disabled = true;
+      inp.readOnly = true;
       const input = inp.value.trim().toLowerCase();
       const word = queue[currentIndex];
       const target = word.tgt.toLowerCase();
