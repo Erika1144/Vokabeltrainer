@@ -1864,13 +1864,14 @@
 
         function evaluateBlock() {
             // Block-Auswertung und Hysterese-Phasenwechsel in ALLEN Bedingungen (A, B, C, D)
-            const blockLogs = S.logs.filter(l => l.logType === 'EVENT' && l.block === S.totalBlocks);
+            const blockLogs = S.logs.filter(l => l.logType === 'EVENT' && l.condition === S.currentCond && l.block === S.totalBlocks);
             const words = blockLogs.map(l => l.word);
             const normErr = S.blockErrors / 5;
             let sumAbw = 0;
             words.forEach((w, i) => {
                 const d = S.wordData[w];
-                const abw = (S.blockLatencies[i] - d.baseline) / d.baseline;
+                if (!d) return;
+                const abw = ((S.blockLatencies[i] || 0) - d.baseline) / d.baseline;
                 sumAbw += Math.max(0, Math.min(abw, 1));
             });
             let maxExp = 1;
